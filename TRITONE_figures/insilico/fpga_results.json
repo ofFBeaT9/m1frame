@@ -1,0 +1,54 @@
+{
+ "cap": {
+  "lut4": 8640,
+  "alu": 6480,
+  "dff": 6480
+ },
+ "tools": {
+  "yosys": "0.69 (conda-forge) / yowasp 0.70",
+  "apycula": "0.32",
+  "nextpnr": "himbaechel-gowin (yowasp 0.11.1)",
+  "iverilog": "13.0"
+ },
+ "designs": [
+  {
+   "name": "v2 legacy (12-bit)",
+   "lut4": 11682,
+   "alu": 424,
+   "dff": 915,
+   "status": "Gowin EDA fitted it on the board",
+   "routed": false
+  },
+  {
+   "name": "v2.2 as written (13-bit)",
+   "lut4": 12358,
+   "alu": 424,
+   "dff": 931,
+   "status": "open flow: placement fails",
+   "routed": false
+  },
+  {
+   "name": "v2.2, forced carry chains",
+   "lut4": 13668,
+   "alu": 6252,
+   "dff": 931,
+   "status": "each ALU also takes a logic site",
+   "routed": false
+  },
+  {
+   "name": "v2.2-GW (ADDSUB ALU cells)",
+   "lut4": 6808,
+   "alu": 3598,
+   "dff": 931,
+   "status": "routes; est. Fmax 78.7 MHz",
+   "routed": true,
+   "fmax_mhz": 78.65
+  }
+ ],
+ "tests_gw": {
+  "array_comparisons": 24976,
+  "spi_comparisons": 294,
+  "range_params": "all passed"
+ },
+ "note": "<b>The corrected 13-bit array, as written, does not fit the Tang Nano 9K in the open toolchain</b> (143% of logic sites) \u2014 but neither does the legacy 12-bit array that Gowin's own tool did fit, so the open flow overstates logic for this design. A rewrite that maps each processing element onto one carry chain in Gowin's add/subtract mode (v2.2-GW) needs 79% of logic sites, routes, and passes the same 24,976 array and 294 SPI comparisons. Its open-flow timing estimate (78.7 MHz) is not sign-off; Gowin EDA should confirm both the fit and the timing before flashing."
+}

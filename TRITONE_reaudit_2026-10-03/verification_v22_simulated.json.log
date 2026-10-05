@@ -1,0 +1,37 @@
+==============================================================================
+TRITONE EXACT-EQUALITY VERIFICATION
+==============================================================================
+  *** SIMULATED BOARD 'v2.2' — NO HARDWARE INVOLVED ***
+  transport : SIMULATED board 'v2.2' (complete-range 13-bit chain, INT16 response, offset 2) — NO HARDWARE INVOLVED
+  board     : revision=v2.2 acc_width=13 offset=2 endian=little
+              - offset 2 = v2 framing (one-byte pre-load pipeline latency, 33 dummy bytes)
+              - revision v2.2: 13-bit inter-PE chain, full width, no truncation; correct sign extension
+
+  running 250 random vectors (seed 20260806, activations over the full INT8 range)...
+
+==============================================================================
+VERIFICATION RESULT
+==============================================================================
+  runs                 : 252
+  seed                 : 20260806  (fixed — this run is reproducible)
+  criterion            : EXACT integer equality on all 16 lanes
+  passed               : 252
+  failed               : 0
+  elapsed              : 0.099 s
+
+------------------------------------------------------------------------------
+ACCUMULATOR HEADROOM
+------------------------------------------------------------------------------
+  required accumulator width   : 13 bits, range [-4096, 4095]
+  max |output value| observed  : 2048
+  max |partial sum| observed   : 2048  (peak anywhere along the chain — this is what the accumulator must hold)
+  headroom to 2^12 = 4096    : 2048
+  accumulator range used       : 50.0%
+  bits actually needed         : 13  (a 12-bit chain would have wrapped on this workload)
+
+==============================================================================
+  PASS — 252/252 runs matched golden.dot_reference() EXACTLY, all 16 lanes.
+  Board revision: v2.2. No tolerance was applied.
+==============================================================================
+
+  JSON artifact written to C:\m1frame_build\TRITONE_reaudit_2026-10-03\verification_v22_simulated.json

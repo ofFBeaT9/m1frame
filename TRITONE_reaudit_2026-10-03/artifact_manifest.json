@@ -1,0 +1,135 @@
+{
+  "completed": "2026-10-04",
+  "scope": "Local source and research-document repair; not deployed",
+  "original_html_sha256": "0ba35e6a1cac50b2cd54d1fe4712f407d8e334fed0e0b64914e7c206497b7e7d",
+  "changed_source_files": [
+    {
+      "path": "tritone_v2/Makefile",
+      "sha256": "6a3d8bd505df62d23999a37dbaadf4732baa1db6db374ea99b55f9e6b39d243e"
+    },
+    {
+      "path": "tritone_v2/README.md",
+      "sha256": "809570cde599be1ba1084dde408a18937d85cafb05faa98e9b05286fa2235a51"
+    },
+    {
+      "path": "tritone_v2/golden/datapath_model.py",
+      "sha256": "3951fafcbb4779c731c064693b18002ac6eb3469361f61be07c040945fa09f2f"
+    },
+    {
+      "path": "tritone_v2/hdl/top_tang_nano.v",
+      "sha256": "85a3bbfc0f70f0dcd527d82989aa1cbaccb5199f19fb9c892315b0b8d8e3e14b"
+    },
+    {
+      "path": "tritone_v2/hdl/tpu_array.v",
+      "sha256": "1c1a76ea20d6518f185ddd037e3915487306c23f8e5aa4ff17827a6554b8e5e5"
+    },
+    {
+      "path": "tritone_v2/host/bench.py",
+      "sha256": "c2246b18bc9c9bff3427a2f682c2bf579a7c9bb9cea6330d3f24169da8760579"
+    },
+    {
+      "path": "tritone_v2/host/characterize_board.py",
+      "sha256": "e6c313ad56790abf99b95ce7adbb1e929d4805968bb15abb76c3c22d23926594"
+    },
+    {
+      "path": "tritone_v2/host/pinn_full_verify.py",
+      "sha256": "8214bb9de2ec51a2d74718637b6b8336a272d20f61aa02140b7b0547ba902bf7"
+    },
+    {
+      "path": "tritone_v2/host/pinn_harness.py",
+      "sha256": "5780f05f6ad9eebea745a7d335ba4388c159f4872c0cffe72fe7c320ae84a6a0"
+    },
+    {
+      "path": "tritone_v2/host/pinn_tile_verify.py",
+      "sha256": "f22a0a95c46c7d7f566fa81a7a2c69ffcaaafadb977fdade414418b24e05fa33"
+    },
+    {
+      "path": "tritone_v2/host/run_verification.py",
+      "sha256": "9fe6ecb64fb016252dfd21fbea912f8664ce22f761b4470b7b804b2d441b01a6"
+    },
+    {
+      "path": "tritone_v2/host/sim_board.py",
+      "sha256": "f2cb3e059bc406764b783adbb2054d536d787f8499b77abb64598511b88dd1c3"
+    },
+    {
+      "path": "tritone_v2/host/tpu_driver.py",
+      "sha256": "8b3a994015b46ab5f5ec6cbff5354210c21fb5bf1db88530811619263bcab06d"
+    },
+    {
+      "path": "tritone_v2/sim/Makefile",
+      "sha256": "2687f68a14fe57eb841b74c6a6d1c9030e33330bca092a2fca97f03f660008b2"
+    },
+    {
+      "path": "tritone_v2/sim/tb_top_spi.v",
+      "sha256": "1f28f0b595078c3b6e28cc4779aeae3debacc6039e9c92ad2d5e652bc51b1625"
+    },
+    {
+      "path": "tritone_v2/sim/tb_tpu_array.v",
+      "sha256": "c2ecbcfb2939b709ab24201851f1e40d8e5a4af65ca82bfa5953f17c45640b0f"
+    },
+    {
+      "path": "tritone_v2/tests/test_host_driver.py",
+      "sha256": "1d75c7b123f3a10f67f446a73e0bf543573814576d1da9dab94272bff35d08a3"
+    },
+    {
+      "path": "tritone_v2/tests/test_pinn_verify.py",
+      "sha256": "e0ec70179c0e5c8262f28bd71efbc9492ba54d147d3ae85324b05346e26a2d82"
+    },
+    {
+      "path": "tritone_v2/tests/test_complete_range.py",
+      "sha256": "856e308fea6d41587b1c1d21a78c5dca968d6cce075a2cfac0e24e4a42371a7e"
+    },
+    {
+      "path": "tritone_v2/sim/tb_range_parameters.v",
+      "sha256": "d9ac9b373fc2d2c994e1ebcde0f5d29844d75fabca322beb9982551e77afeed6"
+    }
+  ],
+  "backup_note": "Existing files copied before edits; sim/Makefile pre-edit text reconstructed from its complete tool read with normalized line endings. New test files have no previous version.",
+  "artifacts": [
+    {
+      "path": "TRITONE_revised_scientific_guide_2026-10-03.html",
+      "sha256": "27d25a62b3e250f934b41953af32781cd51dd3b08c2f92665ab8f09dbacf2f34"
+    },
+    {
+      "path": "TRITONE_evidence_register_2026-10-03.md",
+      "sha256": "563d03363f0ce45e384958551c3a6a0df6c92c4c77a59459e972fd0a43169b7c"
+    },
+    {
+      "path": "TRITONE_correction_log_2026-10-03.md",
+      "sha256": "650dad88d76f0a30e785a3580dec0cd45db49acf83a35404dd67d226038aceb4"
+    },
+    {
+      "path": "TRITONE_research_sources_2026-10-03.json",
+      "sha256": "3285353569bddc4a3176378e722407e40fd56675f736ad927dcdeec8dc87aa6f"
+    },
+    {
+      "path": "TRITONE_reaudit_2026-10-03/RESULTS.md",
+      "sha256": "5cc89be8bbfdd133ffe330dd82450714a18323b5f6ca0946dd03272d041c4764"
+    },
+    {
+      "path": "TRITONE_reaudit_2026-10-03/python_tests.txt",
+      "sha256": "4fe4f39158c1cabc5927200bdd7646d02787f6f3e3224fa035884c47fdf65125"
+    },
+    {
+      "path": "TRITONE_reaudit_2026-10-03/accounting_checks.txt",
+      "sha256": "c8940a68aecdb0328672f3511b9628e7c69a9d9ae12439661630b507dd0fc3cb"
+    },
+    {
+      "path": "TRITONE_reaudit_2026-10-03/cli_checks.json",
+      "sha256": "09d364d407548e85d6fcf188012a9fc5003b3e96dabcb0b986fdc67ccc258741"
+    },
+    {
+      "path": "TRITONE_reaudit_2026-10-03/document_validation.json",
+      "sha256": "dde76126f4c7b6560b614e73ce43a3a70f6dde089fa5b7eec5630e5e145f3b0a"
+    },
+    {
+      "path": "TRITONE_reaudit_2026-10-03/hardware_changes.patch",
+      "sha256": "7e5a26c68b10090f7460e1bd800a6ef7a5fd1dfa105b6ea0bd47079dcb774e44"
+    },
+    {
+      "path": "TRITONE_reaudit_2026-10-03/reference_checks.py",
+      "sha256": "941ce404610b853736f0ccd6770b9fa5c7c7bcd3ed57d12dfc2f9eec8b2a3425"
+    }
+  ],
+  "editorial_followup": "2026-10-04: guide editorial/visual revision; historical hardware checks unchanged. See TRITONE_editorial_2026-10-04/README.md."
+}

@@ -1,0 +1,76 @@
+
+==============================================================================
+TRITONE BOARD CHARACTERISATION
+==============================================================================
+  *** SIMULATED BOARD 'v2' — NO HARDWARE INVOLVED ***
+      This rehearses the tool. It proves nothing about silicon.
+  transport: SIMULATED board 'v2' (full 12-bit chain, correct sign extension, 1-byte pre-load) — NO HARDWARE INVOLVED
+  calibrated: revision=v2 acc_width=12 offset=2 endian=little
+
+==============================================================================
+PROBE RESULTS
+==============================================================================
+probe             if correct     if v1    OBSERVED   supports  lanes
+------------------------------------------------------------------------------
+pos_overflow            1600        64        1600full_precision  16/16 agree
+neg_overflow           -1600     32704       -1600full_precision  16/16 agree
+small_negative           -10     32758         -10full_precision  16/16 agree
+worst_case             -2048         0       -2048full_precision  16/16 agree
+positive_endpoint        2048         0       -2048legacy_v2_endpoint  16/16 agree
+identity                   1         1           1       both  16/16 agree  (no discrimination)
+------------------------------------------------------------------------------
+  pos_overflow     sum +1600 exceeds the 9-bit chain range; v1 wraps mod 512
+  neg_overflow     sum -1600; separates chain truncation from sign handling
+  small_negative   sum -10 stays inside 9 bits; isolates the sign-extension bug
+  worst_case       -2048 is the exact lower bound of a 12-bit accumulator
+  positive_endpoint +2048 needs 13 signed bits; old v2 returns -2048
+  identity         tiny unambiguous value; safe for framing calibration
+
+==============================================================================
+DETERMINATION
+==============================================================================
+  v2 — legacy 12-bit datapath; +2048 overflows to -2048
+  This is not a full-range arithmetic pass. Run exact verification.
+
+==============================================================================
+EVIDENCE
+==============================================================================
+  Framing (determined empirically, nothing hard-coded):
+    response data offset : 2  (v1 = 1, v2 = 2 because v2 pre-loads one byte)
+    byte order           : little-endian INT16
+    inference frame      : 0xC2 + 33 dummy bytes = 34 bytes total
+    effective acc width  : 12 bits (width carried BETWEEN processing elements)
+
+  Framing candidates from the identity reference alone:
+    offset=1 big-endian
+    offset=2 little-endian
+    (These are mathematically degenerate: little-endian bytes of a
+     small positive vector are (v,0,v,0,...), so a big-endian
+     reader one byte earlier recovers the same vector. The probes
+     below break the tie — their values have non-zero high bytes.)
+    offset=1 big    -> lane disagreement
+    offset=2 little -> consistent: v2
+
+  Datapath hypotheses tested against the probe observations:
+    v2.2 (known)             4/5 probes
+    v2 (known)               5/5 probes  <== MATCH
+    v1 (known)               0/5 probes
+    chain8/v2-sign           1/5 probes
+    chain8/v1-sign           0/5 probes
+    chain9/v2-sign           1/5 probes
+    chain10/v2-sign          1/5 probes
+    chain10/v1-sign          0/5 probes
+    chain11/v2-sign          1/5 probes
+    chain11/v1-sign          0/5 probes
+    chain12/v1-sign          0/5 probes
+    chain13/v1-sign          0/5 probes
+
+  Calibration notes:
+    - offset 2 = v2 framing (one-byte pre-load pipeline latency, 33 dummy bytes)
+    - revision v2: 12-bit inter-PE chain, full width, no truncation; correct sign extension
+
+  JSON report written to C:\m1frame_build\TRITONE_reaudit_2026-10-03\board_legacy_v2_simulated.json
+
+==============================================================================
+  VERDICT: v2 — legacy 12-bit datapath; +2048 overflows to -2048
+==============================================================================

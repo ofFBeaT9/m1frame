@@ -1,0 +1,483 @@
+{
+  "review_date": "2026-10-03",
+  "search_type": "Targeted claim-directed primary-source review; not exhaustive systematic review",
+  "original": [
+    {
+      "id": 1,
+      "url": "https://emulatebio.com/ava/",
+      "title": "Emulate, AVA Emulation System — manufacturer product description"
+    },
+    {
+      "id": 2,
+      "url": "https://wyss.harvard.edu/technology/human-organs-on-chips/",
+      "title": "Wyss Institute, Human Organs-on-Chips — programme page"
+    },
+    {
+      "id": 3,
+      "url": "https://wyss.harvard.edu/news/precision-oncology-organ-chip-platform-accurately-and-actionably-predicts-chemotherapy-responses-of-patients-suffering-from-esophageal-adenocarcinoma/",
+      "title": "Wyss Institute, patient-specific esophageal cancer-chip research, 27 June 2025"
+    },
+    {
+      "id": 4,
+      "url": "https://pubmed.ncbi.nlm.nih.gov/39213819/",
+      "title": "Organ chips with integrated multifunctional sensors enable continuous metabolic monitoring at controlled oxygen levels, 2024 — primary paper"
+    },
+    {
+      "id": 5,
+      "url": "https://pubmed.ncbi.nlm.nih.gov/28265064/",
+      "title": "Zhang et al., Multisensor-integrated organs-on-chips platform, PNAS, 2017. DOI: 10.1073/pnas.1612906114"
+    },
+    {
+      "id": 6,
+      "url": "https://shrikezhang.com/research",
+      "title": "Zhang laboratory — research programme"
+    },
+    {
+      "id": 7,
+      "url": "https://www.nature.com/articles/s41598-018-22749-0",
+      "title": "Edington et al., Interconnected Microphysiological Systems for Quantitative Biology and Pharmacology Studies, 2018"
+    },
+    {
+      "id": 8,
+      "url": "https://news.mit.edu/2026/new-tissue-models-could-help-researchers-develop-drugs-liver-disease-0203",
+      "title": "MIT, New tissue models could help researchers develop drugs for liver disease, 3 February 2026"
+    },
+    {
+      "id": 9,
+      "url": "https://elifesciences.org/articles/77007",
+      "title": "Kanda et al., Robotic search for optimal cell culture in regenerative medicine, eLife, 2022"
+    },
+    {
+      "id": 10,
+      "url": "https://www.bdr.riken.jp/en/research/labs/takahashi-k/index.html",
+      "title": "RIKEN BDR, Koichi Takahashi laboratory — research programme"
+    },
+    {
+      "id": 11,
+      "url": "https://arcinstitute.org/virtual-cell-initiative",
+      "title": "Arc Institute, Virtual Cell Initiative — programme and STATE scope"
+    },
+    {
+      "id": 12,
+      "url": "https://biohub.org/news/virtual-biology-initiative/",
+      "title": "Biohub, Virtual Biology Initiative, 29 April 2026 — institutional announcement"
+    },
+    {
+      "id": 13,
+      "url": "https://www.mimetas.com/technology",
+      "title": "MIMETAS, technology platform — manufacturer description"
+    },
+    {
+      "id": 14,
+      "url": "https://www.mimetas.com/news/mimetas-launches-organoplate-uniflow-technology",
+      "title": "MIMETAS, UniFlow launch, 27 January 2025"
+    },
+    {
+      "id": 15,
+      "url": "https://www.cmu.edu/news/stories/archives/2026/july/connecting-autonomous-laboratories-to-speed-scientific-advancement",
+      "title": "CMU, Connecting Autonomous Laboratories to Speed Scientific Advancement, 22 July 2026"
+    },
+    {
+      "id": 16,
+      "url": "https://www.nature.com/articles/s41588-021-00779-1",
+      "title": "Frangieh et al., Multimodal pooled Perturb-CITE-seq screens, Nature Genetics, 2021"
+    },
+    {
+      "id": 17,
+      "url": "https://arxiv.org/abs/2502.11880",
+      "title": "Wang et al., Bitnet.cpp: Efficient Edge Inference for Ternary LLMs, 2025 — author preprint"
+    },
+    {
+      "id": 18,
+      "url": "https://arxiv.org/abs/2407.00088",
+      "title": "Wei et al., T-MAC: CPU Renaissance via Table Lookup for Low-Bit LLM Deployment on Edge, 2024 — author preprint"
+    },
+    {
+      "id": 19,
+      "url": "https://arxiv.org/abs/2407.07218",
+      "title": "McGreivy & Hakim, Weak baselines and reporting biases, Nature Machine Intelligence, 2024 — author manuscript"
+    },
+    {
+      "id": 20,
+      "url": "https://pubmed.ncbi.nlm.nih.gov/20027153/",
+      "title": "Smetanova et al., Caco-2 cells and BCS, model drug caffeine — primary study"
+    },
+    {
+      "id": 21,
+      "url": "https://pubmed.ncbi.nlm.nih.gov/21105755/",
+      "title": "ECVAM-sponsored exploratory Caco-2 reproducibility study, 2010 — primary study"
+    },
+    {
+      "id": 22,
+      "url": "https://pubmed.ncbi.nlm.nih.gov/9692244/",
+      "title": "In vitro permeability of eight beta-blockers through Caco-2 monolayers, 1998 — experimental factors and diffusion barriers"
+    },
+    {
+      "id": 23,
+      "url": "https://www.fda.gov/regulatory-information/search-fda-guidance-documents/general-considerations-use-new-approach-methodologies-drug-development",
+      "title": "FDA, General Considerations for the Use of NAMs in Drug Development, March 2026 — draft guidance"
+    },
+    {
+      "id": 24,
+      "url": "https://www.fda.gov/science-research/science-and-research-special-topics/new-approach-methodologies-nams",
+      "title": "FDA, New Approach Methodologies — September 2026 rule context"
+    },
+    {
+      "id": 25,
+      "url": "https://www.fda.gov/regulatory-information/search-fda-guidance-documents/assessing-credibility-computational-modeling-and-simulation-medical-device-submissions",
+      "title": "FDA, Assessing the Credibility of Computational Modeling and Simulation in Medical Device Submissions, November 2023"
+    },
+    {
+      "id": 26,
+      "url": "https://emulatebio.com/press/emulate-enters-final-stage-of-fda-istand-program/",
+      "title": "Emulate, full qualification package submission announcement, 9 September 2026 — manufacturer statement"
+    },
+    {
+      "id": 27,
+      "url": "https://www.nature.com/articles/s43856-022-00209-1",
+      "title": "Ewart et al. (2022). Performance assessment and economic analysis of a human Liver-Chip for predictive toxicology. Communications Medicine."
+    },
+    {
+      "id": 28,
+      "url": "https://www.nature.com/articles/s41598-025-97111-2",
+      "title": "Sorption and release of small molecules in PDMS and COC for Organs on chip (2025). Scientific Reports."
+    },
+    {
+      "id": 29,
+      "url": "https://elifesciences.org/articles/50135",
+      "title": "Kasendra et al. (2020). Duodenum Intestine-Chip for preclinical drug assessment in a human relevant model. eLife 9:e50135."
+    },
+    {
+      "id": 30,
+      "url": "https://www.nature.com/articles/s41592-025-02772-6",
+      "title": "Deep-learning-based gene perturbation effect prediction does not yet outperform simple linear baselines (2025). Nature Methods."
+    },
+    {
+      "id": 31,
+      "url": "https://www.nature.com/articles/s41592-025-02980-0",
+      "title": "Benchmarking algorithms for generalizable single-cell perturbation response prediction (2026 issue; online 2025). Nature Methods."
+    },
+    {
+      "id": 32,
+      "url": "https://www.nature.com/articles/s41587-025-02777-8",
+      "title": "Systema: a framework for evaluating genetic perturbation response prediction beyond systematic variation (2026 issue; online 2025). Nature Biotechnology."
+    },
+    {
+      "id": 33,
+      "url": "https://www.nature.com/articles/s41587-023-01905-6",
+      "title": "Roohani et al. (online 2023; 2024 issue). Predicting transcriptional outcomes of novel multigene perturbations with GEARS. Nature Biotechnology."
+    },
+    {
+      "id": 34,
+      "url": "https://pubmed.ncbi.nlm.nih.gov/35688146/",
+      "title": "Replogle et al. (2022). Mapping information-rich genotype-phenotype landscapes with genome-scale Perturb-seq. Cell."
+    },
+    {
+      "id": 35,
+      "url": "https://arxiv.org/abs/2111.03794",
+      "title": "Li et al. Physics-Informed Neural Operator for Learning Partial Differential Equations. Author manuscript, arXiv:2111.03794."
+    },
+    {
+      "id": 36,
+      "url": "https://www.nature.com/articles/s44286-023-00002-4",
+      "title": "Rapp and collaborators (2024). Self-driving laboratories to autonomously navigate the protein fitness landscape. Nature Chemical Engineering."
+    },
+    {
+      "id": 37,
+      "url": "https://www.nature.com/articles/ncomms12546",
+      "title": "Automated optogenetic feedback control for precise and robust regulation of gene expression and cell growth (2016). Nature Communications."
+    },
+    {
+      "id": 38,
+      "url": "https://www.nature.com/articles/s41551-019-0497-x",
+      "title": "Novak et al. (2020). Robotic fluidic coupling and interrogation of multiple vascularized organ chips. Nature Biomedical Engineering."
+    },
+    {
+      "id": 39,
+      "url": "https://www.nature.com/articles/s41551-019-0498-9",
+      "title": "Herland et al. (2020). Quantitative prediction of human pharmacokinetic responses to drugs via fluidically coupled vascularized organ chips. Nature Biomedical Engineering."
+    },
+    {
+      "id": 40,
+      "url": "https://www.nature.com/articles/s41586-019-1493-8",
+      "title": "Hills et al. (2019). Modern microprocessor built from complementary carbon nanotube transistors. Nature 572:595–602."
+    },
+    {
+      "id": 41,
+      "url": "https://www.nature.com/articles/s41928-024-01211-2",
+      "title": "Si et al. (2024). A carbon-nanotube-based tensor processing unit. Nature Electronics 7:684–693."
+    },
+    {
+      "id": 42,
+      "url": "https://pubmed.ncbi.nlm.nih.gov/39792666/",
+      "title": "High-performance ternary logic circuits and neural networks based on carbon nanotube source-gating transistors (2025). Science Advances 11:eadt1909."
+    },
+    {
+      "id": 43,
+      "url": "https://doi.org/10.1002/adma.202523297",
+      "title": "Teng et al. (3 April 2026). Filled Carbon Nanotube Ternary Transistors. Advanced Materials. DOI:10.1002/adma.202523297."
+    },
+    {
+      "id": 44,
+      "url": "https://doi.org/10.1002/adma.74880",
+      "title": "Xi et al. (2 September 2026). Mixed-Dimensional 1D/2D Ternary CMOS for High-Performance Integrated Circuits. Advanced Materials. DOI:10.1002/adma.74880."
+    },
+    {
+      "id": 45,
+      "url": "https://www.nature.com/articles/s41586-025-08854-x",
+      "title": "Ahmed et al. (2025). Universal photonic artificial intelligence acceleration. Nature 640:368–374."
+    },
+    {
+      "id": 46,
+      "url": "https://www.nature.com/articles/s41586-025-08786-6",
+      "title": "Hua et al. (2025). An integrated large-scale photonic accelerator with ultralow latency. Nature 640:361–367."
+    },
+    {
+      "id": 47,
+      "url": "https://www.nature.com/articles/s41586-021-04223-6",
+      "title": "Wright et al. (2022). Deep physical neural networks trained with backpropagation. Nature 601:549–555."
+    },
+    {
+      "id": 48,
+      "url": "https://research.nvidia.com/publication/2019-03_timeloop-systematic-approach-dnn-accelerator-evaluation",
+      "title": "Parashar et al. (2019). Timeloop: A Systematic Approach to DNN Accelerator Evaluation. ISPASS."
+    },
+    {
+      "id": 49,
+      "url": "https://accelergy.mit.edu/tutorial.html",
+      "title": "Wu et al. (2019). Accelergy: An Architecture-Level Energy Estimation Methodology for Accelerator Designs. ICCAD; author tutorial and paper links."
+    },
+    {
+      "id": 50,
+      "url": "https://github.com/Xilinx/finn",
+      "title": "Umuroglu et al. (2017). FINN: A Framework for Fast, Scalable Binarized Neural Network Inference; official project."
+    },
+    {
+      "id": 51,
+      "url": "https://arxiv.org/abs/2101.05108",
+      "title": "Aarrestad et al. (2021). Fast convolutional neural networks on FPGAs with hls4ml. Machine Learning: Science and Technology."
+    },
+    {
+      "id": 52,
+      "url": "https://github.com/The-OpenROAD-Project/OpenROAD-flow-scripts/blob/master/docs/user/InstructionsForAutoTuner.md",
+      "title": "OpenROAD AutoTuner — official documentation and ICCAD 2021 flow-tuning reference."
+    },
+    {
+      "id": 53,
+      "url": "https://nano.stanford.edu/downloads/vs-cnfet-model",
+      "title": "Stanford University Virtual Source CNFET Model — official model and papers."
+    },
+    {
+      "id": 54,
+      "url": "https://www.imec-int.com/en/articles/performance-boosters-scale-monolithic-cfet-across-multiple-logic-technology-nodes",
+      "title": "imec (2026). Performance boosters to scale monolithic CFET across multiple logic technology nodes."
+    },
+    {
+      "id": 55,
+      "url": "https://pr.tsmc.com/english/news/3302",
+      "title": "TSMC (April 2026). TSMC Debuts A13 Technology at 2026 North America Technology Symposium."
+    },
+    {
+      "id": 56,
+      "url": "https://www.nature.com/articles/s41598-026-56270-6",
+      "title": "A low-power buffer-assisted 14T ternary SRAM (2026). Scientific Reports."
+    },
+    {
+      "id": 57,
+      "url": "https://www.nature.com/articles/s41592-021-01326-w",
+      "title": "Moore et al. (2021). OME-NGFF: a next-generation file format for expanding bioimaging data-access strategies. Nature Methods."
+    },
+    {
+      "id": 58,
+      "url": "https://www.nature.com/articles/s41586-024-07487-w",
+      "title": "Abramson et al. (2024). Accurate structure prediction of biomolecular interactions with AlphaFold 3. Nature."
+    },
+    {
+      "id": 59,
+      "url": "https://arxiv.org/abs/2504.12285",
+      "title": "BitNet b1.58 2B4T Technical Report (2025). arXiv:2504.12285."
+    },
+    {
+      "id": 60,
+      "url": "https://pubmed.ncbi.nlm.nih.gov/36057418/",
+      "title": "Analysis of reproducibility and robustness of OrganoPlate 2-lane 96, a liver microphysiological system (2022)."
+    }
+  ],
+  "added": [
+    {
+      "id": 61,
+      "title": "Winkler & Herland (2021). Sorption of Neuropsychopharmaca in Microfluidic Materials for In Vitro Studies.",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/34528803/",
+      "access": "Primary full-text methods/results inspected: tubing-only controls, recirculation, medium and compound dependence; high tubing loss limits device-only inference."
+    },
+    {
+      "id": 62,
+      "title": "Yeste et al. (2016). Geometric correction factor for transepithelial electrical resistance measurements in transwell and microfluidic cell cultures.",
+      "url": "https://doi.org/10.1088/0022-3727/49/37/375401",
+      "access": "Primary author-repository abstract; geometry correction, not universal TEER threshold."
+    },
+    {
+      "id": 63,
+      "title": "Henry et al. (2017). Organs-on-Chips with integrated electrodes for TEER measurements of human epithelial barrier function.",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5526048/",
+      "access": "Primary methods excerpts; impedance controls and effective sensing area."
+    },
+    {
+      "id": 64,
+      "title": "Re-Use of Caco-2 Monolayers in Permeability Assays—Validation Regarding Cell Monolayer Integrity (2021).",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8537988/",
+      "access": "Primary methods excerpts; serial sampling and blank controls. Not a recommendation to reuse TRITONE cultures."
+    },
+    {
+      "id": 65,
+      "title": "Raue et al. (2009). Structural and practical identifiability analysis of partially observed dynamical models by exploiting the profile likelihood.",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/19505944/",
+      "access": "Primary methodological paper abstract; distinguish identifiable parameters from fitted predictions."
+    },
+    {
+      "id": 66,
+      "title": "FDA/ICH (2022). M10 Bioanalytical Method Validation and Study Sample Analysis — final guidance.",
+      "url": "https://www.fda.gov/regulatory-information/search-fda-guidance-documents/m10-bioanalytical-method-validation-and-study-sample-analysis",
+      "access": "Official guidance and method-development excerpt; used as a fit-for-purpose checklist, not a claim of regulatory validation."
+    },
+    {
+      "id": 67,
+      "title": "Ewart et al. (2023). Author Correction: Performance assessment and economic analysis of a human Liver-Chip for predictive toxicology.",
+      "url": "https://www.nature.com/articles/s43856-023-00235-7",
+      "access": "Correction text checked: Table 5 spheroid specificity corrected from 100% to 67%."
+    },
+    {
+      "id": 68,
+      "title": "Adduri et al. (2026). Predicting cellular responses to perturbation across diverse contexts with State. Cell.",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/42673963/",
+      "access": "Primary abstract; task-specific prediction evidence, not organ-chip physiology validation."
+    },
+    {
+      "id": 69,
+      "title": "Li et al. (September 2026). A systematic comparison of single-cell perturbation response prediction models.",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13557097/",
+      "access": "Primary abstract and task/model-list excerpts; State was not in the listed benchmark models."
+    },
+    {
+      "id": 70,
+      "title": "Feng et al. (26 August 2026). A knowledge-driven framework for predicting single-cell responses for unprofiled drugs.",
+      "url": "https://www.nature.com/articles/s42256-026-01286-w",
+      "access": "Primary abstract and split/method excerpts; MAP separates unseen combinations from wholly unprofiled compounds."
+    },
+    {
+      "id": 71,
+      "title": "CRISPRmap: multimodal optical pooled screening (online 2024; 2025 issue).",
+      "url": "https://www.nature.com/articles/s41587-024-02386-x",
+      "access": "Primary excerpts; selected RNA/protein and imaging in fixed samples. Bibliographic label is descriptive."
+    },
+    {
+      "id": 72,
+      "title": "A genome-wide atlas of human cell morphology (PERISCOPE, 2025).",
+      "url": "https://www.nature.com/articles/s41592-024-02537-7",
+      "access": "Primary excerpts; pooled perturbation morphology screening, not continuous multi-omics."
+    },
+    {
+      "id": 73,
+      "title": "Brieflow optical pooled screening analysis framework (May 2026).",
+      "url": "https://www.nature.com/articles/s41467-026-73643-7",
+      "access": "Primary abstract; reproducible processing framework. Bibliographic label is descriptive."
+    },
+    {
+      "id": 74,
+      "title": "Özkan and colleagues, patient-derived IBD-on-chip study (May 2026).",
+      "url": "https://www.nature.com/articles/s41551-026-01686-8",
+      "access": "Primary abstract; multicellular and mechanical context. Bibliographic label is descriptive."
+    },
+    {
+      "id": 75,
+      "title": "Luo and colleagues, machine-learning-assisted CNT edge-circuit design (June 2026).",
+      "url": "https://www.nature.com/articles/s41467-026-74053-5",
+      "access": "Primary abstract/intro; fabricated flexible CNT circuit, not native ternary accelerator. Bibliographic label is descriptive."
+    },
+    {
+      "id": 76,
+      "title": "Tang et al. (August 2026). Smart membrane: high content in situ monitoring barrier on chip with artificial neural network.",
+      "url": "https://arxiv.org/abs/2608.01239v2",
+      "access": "Author preprint, version 2; abstract checked. Claimed confidence is not independently audited accuracy."
+    },
+    {
+      "id": 77,
+      "title": "Miedel et al. (2025). Validation of microphysiological systems for interpreting patient heterogeneity requires robust reproducibility analytics and experimental metadata.",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12256941/",
+      "access": "Primary results and metadata excerpts; Pittsburgh reproducibility protocol."
+    },
+    {
+      "id": 78,
+      "title": "Road map for primary hepatocyte qualification in human liver organ models (February 2026).",
+      "url": "https://link.springer.com/article/10.1186/s44330-026-00058-7",
+      "access": "Primary abstract/results excerpts; liver-specific qualification, not transferable numerical gut thresholds."
+    },
+    {
+      "id": 79,
+      "title": "ISO/CD 25693. Microphysiological systems and Organ-on-Chip — development process.",
+      "url": "https://www.iso.org/standard/91185.html",
+      "access": "Official record checked; committee draft under development, not a published certification standard."
+    },
+    {
+      "id": 80,
+      "title": "Arc Institute (August 2026). Virtual Cell Challenge 2026.",
+      "url": "https://arcinstitute.org/news/virtual-cell-challenge-2026",
+      "access": "Institutional task announcement; not experimental validation."
+    },
+    {
+      "id": 81,
+      "title": "Del Rosario et al. (December 2025). PhotoFiTT: a quantitative framework for assessing phototoxicity in live-cell microscopy experiments.",
+      "url": "https://www.nature.com/articles/s41467-025-66209-6",
+      "access": "Primary publisher record; imaging-dose qualification method, not a universal safe dose."
+    },
+    {
+      "id": 82,
+      "title": "Transport of hop aroma compounds across Caco-2 monolayers (2014).",
+      "url": "https://pubs.rsc.org/en/content/articlehtml/2014/fo/c3fo60675a",
+      "access": "Primary calculations section; sink/non-sink permeability and recovery accounting."
+    },
+    {
+      "id": 83,
+      "title": "Chen et al. (2022). Live-seq enables temporal transcriptomic recording of single cells.",
+      "url": "https://www.nature.com/articles/s41586-022-05046-9",
+      "access": "Primary methods/results excerpts; same-cell biopsy, viability and sampling limitations."
+    },
+    {
+      "id": 84,
+      "title": "Armbrust et al. (April 2026). Non-destructive transcriptomics via vesicular export.",
+      "url": "https://www.nature.com/articles/s41467-026-72072-w",
+      "access": "Primary abstract and limitations read; no assignment of individual exported transcripts to single cells, no nuclear-localized transcript export."
+    },
+    {
+      "id": 85,
+      "title": "Chao et al. (2026). A genetically encoded device for transcriptome storage in mammalian cells.",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/41538410/",
+      "access": "Primary abstract; TimeVault records for later readout. Exact online-date metadata differ across records; year retained."
+    },
+    {
+      "id": 86,
+      "title": "Dong et al. (August 2026). Longitudinal whole transcriptomic profiling of live cells through domain adaptation.",
+      "url": "https://www.biorxiv.org/content/10.64898/2026.08.07.743564v1.full",
+      "access": "Author preprint, version 1; PENNE infers expression from images, not direct molecular measurement."
+    },
+    {
+      "id": 87,
+      "title": "Seal et al. (February 2026). Counting cells can accurately predict small-molecule bioactivity benchmarks.",
+      "url": "https://www.nature.com/articles/s41467-026-68725-5",
+      "access": "Primary results and benchmarking excerpts; cell-count baseline required to assess additional information."
+    },
+    {
+      "id": 88,
+      "title": "Wenkel et al. (1 May 2026). TxPert: using multiple knowledge graphs for prediction of transcriptomic perturbation effects.",
+      "url": "https://www.nature.com/articles/s41587-026-03113-4",
+      "access": "Primary results/method discussion inspected: batch-matched controls, confounding and split-half reproducibility. Not a TRITONE benchmark."
+    },
+    {
+      "id": 89,
+      "title": "Mennella et al. (2025). Flow-induced mechano-modulation of intestinal permeability on chip. Materials Today Bio 33:101951.",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/40547488/",
+      "access": "Primary abstract checked; selective paracellular/transcellular shear effects. Full-method retrieval was blocked during this pass; no local shear threshold imported."
+    }
+  ],
+  "revision_completed": "2026-10-04"
+}

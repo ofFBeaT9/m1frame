@@ -1,0 +1,33 @@
+{
+  "date": "2026-10-04",
+  "artifacts": [
+    {
+      "path": "TRITONE_revised_scientific_guide_2026-10-03.html",
+      "sha256": "27d25a62b3e250f934b41953af32781cd51dd3b08c2f92665ab8f09dbacf2f34"
+    },
+    {
+      "path": "TRITONE_editorial_2026-10-04\\README.md",
+      "sha256": "79935166a3f0822073e762a70a54d5fc4ea5cbe7cdaf4e96f25b1169b21f5173"
+    },
+    {
+      "path": "TRITONE_editorial_2026-10-04\\before_editorial.html",
+      "sha256": "b605cfe9ac4020e41ac21a74571dffe9d7aa30270f006cd50908c467fc6751ca"
+    },
+    {
+      "path": "TRITONE_editorial_2026-10-04\\closed_transport.svg",
+      "sha256": "597407d5441fe9873a1d0de952885d13f6487e6d60c542754c6cd8595832e1fc"
+    },
+    {
+      "path": "TRITONE_editorial_2026-10-04\\closed_transport.png",
+      "sha256": "e7764884f5d1f7715ffe3d7ec6558d341fc4abb9879a3634e0b89385a28ba80c"
+    },
+    {
+      "path": "TRITONE_editorial_2026-10-04\\editorial_checks.json",
+      "sha256": "6799d3f784f8278c248d7e042802f179d847c5eee7edbf12111d08fcf42c98ed"
+    },
+    {
+      "path": "TRITONE_reaudit_2026-10-03\\document_validation.json",
+      "sha256": "dde76126f4c7b6560b614e73ce43a3a70f6dde089fa5b7eec5630e5e145f3b0a"
+    }
+  ]
+}

@@ -1,0 +1,72 @@
+===============================================================
+ tb_top_spi - SPI protocol regression on top_tang_nano
+===============================================================
+  N = 16   BIT_W = 8   ACC_W = 13   lane range [-4096, 4095]
+  system clock     : 27.000 MHz (18.5185 ns half period)
+  functional SCLK  : 8.000 MHz (62.50 ns half period)
+  frames           : 0xC1+64, 0xC0+16, 0xC2+33
+  response offset  : 2 (one-byte SPI pipeline latency)
+
+-- functional tests ------------------------------------------
+  PASS  identity ramp, acts -8..+7   (16/16 lanes, response offset 2)
+  PASS  prefix rows, acts -128 (to -2048)   (16/16 lanes, response offset 2)
+  PASS  positive endpoint +2048 over SPI   (16/16 lanes, response offset 2)
+  PASS  prefix rows, acts +127 (to +2032)   (16/16 lanes, response offset 2)
+  PASS  prefix rows, acts +127, w=-1   (16/16 lanes, response offset 2)
+  PASS  alternating acts and weights   (16/16 lanes, response offset 2)
+  PASS  random uniform ternary   (16/16 lanes, response offset 2)
+  PASS  acts reloaded, weights retained   (16/16 lanes, response offset 2)
+  PASS  after unknown-opcode frame   (16/16 lanes, response offset 2)
+
+-- MISO launch timing (directed) ------------------------------
+  PASS  first bit = 1 (lane0 = -8) @ 1.00 MHz   (payload at bit 16 = byte 2 bit 0, first bit 1)
+  PASS  first bit = 0 (lane0 = +127) @ 1.00 MHz   (payload at bit 16 = byte 2 bit 0, first bit 0)
+  PASS  first bit = 1 (lane0 = -8) @ 4.00 MHz   (payload at bit 16 = byte 2 bit 0, first bit 1)
+  PASS  first bit = 0 (lane0 = +127) @ 4.00 MHz   (payload at bit 16 = byte 2 bit 0, first bit 0)
+  PASS  first bit = 1 (lane0 = -8) @ 8.00 MHz   (payload at bit 16 = byte 2 bit 0, first bit 1)
+  PASS  first bit = 0 (lane0 = +127) @ 8.00 MHz   (payload at bit 16 = byte 2 bit 0, first bit 0)
+  PASS  phase robustness at 8.00 MHz   (9 frame phases across one
+           37.04 ns system-clock period, 4.12 ns apart)
+
+-- SCLK margin sweep ------------------------------------------
+   spi_slave crosses SCLK into the 27 MHz domain through a 2-flop
+   synchroniser, so it learns of a real SCLK edge 1-3 system clocks
+   (37-111 ns) late. MISO must be settled by the master's NEXT
+   rising edge, so the timing budget is one whole SCLK period -
+   the 'MISO budget' column - not half of one.
+
+   Every rate below runs the full three-frame protocol at that rate,
+   so a failure here can be MOSI as easily as MISO; the note says
+   which. All-lanes-negative stimulus (every lane to -2048), and
+   each rate is run at 3 frame phases - a rate is OK only if all
+   of them are, so the boundary is worst-case, not lucky alignment.
+
+   Rates <= 8.0 MHz are GATED (a mismatch fails the run); above
+   that the sweep is reporting headroom.
+
+     SCLK        half-period   MISO budget   result
+     ----------  -----------   -----------   --------
+      1.00 MHz    500.00 ns   1000.00 ns         OK
+      2.00 MHz    250.00 ns    500.00 ns         OK
+      3.00 MHz    166.67 ns    333.33 ns         OK
+      4.00 MHz    125.00 ns    250.00 ns         OK
+      6.00 MHz     83.33 ns    166.67 ns         OK
+      8.00 MHz     62.50 ns    125.00 ns         OK
+     10.00 MHz     50.00 ns    100.00 ns         OK
+     12.00 MHz     41.67 ns     83.33 ns         OK
+     13.00 MHz     38.46 ns     76.92 ns         OK
+     14.00 MHz     35.71 ns     71.43 ns   MISMATCH   INBOUND (MOSI) failed
+     16.00 MHz     31.25 ns     62.50 ns   MISMATCH   INBOUND (MOSI) failed
+
+   Highest rate that read back clean: 13.00 MHz
+   The host driver rate of 8.0 MHz (tpu_driver.py:223,551) reads
+   back correctly, with 125.00 ns of MISO budget at that rate.
+---------------------------------------------------------------
+
+===============================================================
+  lane comparisons : 294
+  passed           : 294
+  failed           : 0
+===============================================================
+===== ALL TESTS PASSED =====
+sim\tb_top_spi.v:995: $finish called at 12889802730 (1ps)

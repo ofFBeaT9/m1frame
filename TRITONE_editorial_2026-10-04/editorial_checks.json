@@ -1,0 +1,52 @@
+{
+  "sections_reread": [
+    "opening",
+    "search",
+    "product",
+    "prior",
+    "evidence",
+    "scales",
+    "gaps",
+    "hardware",
+    "hwloop",
+    "frontier",
+    "ai",
+    "first",
+    "roadmap",
+    "partners",
+    "actions",
+    "sources"
+  ],
+  "figures": [
+    {
+      "id": "fig-instrument",
+      "accessible_title_description": true
+    },
+    {
+      "id": "fig-modalities",
+      "accessible_title_description": true
+    },
+    {
+      "id": "fig-boundary",
+      "accessible_title_description": true
+    },
+    {
+      "id": "fig-transport",
+      "accessible_title_description": true
+    },
+    {
+      "id": "fig-range",
+      "accessible_title_description": true
+    },
+    {
+      "id": "fig-clocks",
+      "accessible_title_description": true
+    }
+  ],
+  "before_words_excluding_svg": 14465,
+  "after_words_excluding_svg": 12476,
+  "receiver_nmol_at_1h": 2.566238720200142,
+  "all_old_anchors_preserved": true,
+  "preformatted_equations_unchanged": true,
+  "browser_rendered": false
+}

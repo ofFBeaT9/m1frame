@@ -1,0 +1,36 @@
+===============================================================
+ tb_tpu_array - full-array regression
+===============================================================
+  N = 16   BIT_W = 8   ACC_W = BIT_W + $clog2(N+1) = 13
+  lane range        : [-4096, 4095]
+  worst case |sum|  : 2048
+  seed              : 1592594996
+  random vectors    : 512 per distribution (1536 total)
+
+-- directed: worst cases -------------------------------------
+-- directed: alternating signs -------------------------------
+-- directed: chain overflow / return -------------------------
+-- directed: lane packing ------------------------------------
+-- directed: illegal weight code -----------------------------
+-- randomised campaign ---------------------------------------
+  random dense (+/-1 only) : 512 vectors
+  random uniform ternary : 512 vectors
+  random ~90% sparse : 512 vectors
+
+-- coverage --------------------------------------------------
+  random vectors driven   : 1536
+  activation == -128      : 1650
+  activation == +127      : 1582
+  activation ==    0      : 1617
+  weight     ==   -1      : 115792
+  weight     ==    0      : 161241
+  weight     ==   +1      : 116183
+
+===============================================================
+  lane comparisons : 24976
+  passed           : 24976
+  failed           : 0
+  coverage gates   : 0 failed
+===============================================================
+===== ALL TESTS PASSED =====
+sim\tb_tpu_array.v:615: $finish called at 1563000 (1ps)

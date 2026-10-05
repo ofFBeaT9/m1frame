@@ -1,0 +1,16 @@
+{
+  "hooks": {
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "C:/Users/ACER/Documents/Codex/m1frame-data/.venv/Scripts/python.exe C:/Users/ACER/Documents/Codex/m1frame-data/scripts/prompt_route.py",
+            "timeout": 10,
+            "statusMessage": "Loading m1frame routing policy"
+          }
+        ]
+      }
+    ]
+  }
+}

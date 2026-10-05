@@ -1,0 +1,5 @@
+Info: Device utilisation:
+Info: 	                LUT4:   13668/   8640   158%
+Info: 	                 ALU:    6252/   6480    96%
+Info: 	                 DFF:     931/   6480    14%
+ERROR: Unable to find legal placement for cell 'u_array.ROW[3].psum_chain[5]_ALU_SUM_1_HEAD_ALULC' of type 'ALU' after 54449831 attempts, check constraints and utilisation. Use `--placer-heap-cell-placement-timeout` to change the number of attempts.

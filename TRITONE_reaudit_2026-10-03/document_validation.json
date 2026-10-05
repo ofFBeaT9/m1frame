@@ -1,0 +1,15 @@
+{
+  "checked_on": "2026-10-04",
+  "sections": 15,
+  "bibliography_entries": 89,
+  "bibliography_contiguous": true,
+  "duplicate_ids": [],
+  "broken_internal_anchors": [],
+  "missing_local_files": [],
+  "tag_errors": [],
+  "unclosed_tags": [],
+  "original_sha256": "0ba35e6a1cac50b2cd54d1fe4712f407d8e334fed0e0b64914e7c206497b7e7d",
+  "original_unchanged": true,
+  "rendered_visual_review": "Not performed: local-file browser policy blocks inspection.",
+  "pass": true
+}

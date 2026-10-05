@@ -1,0 +1,52 @@
+==============================================================================
+TRITONE EXACT-EQUALITY VERIFICATION
+==============================================================================
+  *** SIMULATED BOARD 'v2' — NO HARDWARE INVOLVED ***
+  transport : SIMULATED board 'v2' (full 12-bit chain, correct sign extension, 1-byte pre-load) — NO HARDWARE INVOLVED
+  board     : revision=v2 acc_width=12 offset=2 endian=little
+              - offset 2 = v2 framing (one-byte pre-load pipeline latency, 33 dummy bytes)
+              - revision v2: 12-bit inter-PE chain, full width, no truncation; correct sign extension
+
+  NOTE: this board is 'v2', not complete-range v2.2. Mismatches below are
+        expected. Run host/characterize_board.py for the diagnosis.
+
+  running 250 random vectors (seed 20260806, activations over the full INT8 range)...
+
+==============================================================================
+VERIFICATION RESULT
+==============================================================================
+  runs                 : 252
+  seed                 : 20260806  (fixed — this run is reproducible)
+  criterion            : EXACT integer equality on all 16 lanes
+  passed               : 251
+  failed               : 1
+  elapsed              : 0.098 s
+
+------------------------------------------------------------------------------
+ACCUMULATOR HEADROOM
+------------------------------------------------------------------------------
+  required accumulator width   : 13 bits, range [-4096, 4095]
+  max |output value| observed  : 2048
+  max |partial sum| observed   : 2048  (peak anywhere along the chain — this is what the accumulator must hold)
+  headroom to 2^12 = 4096    : 2048
+  accumulator range used       : 50.0%
+  bits actually needed         : 13  (a 12-bit chain would have wrapped on this workload)
+
+------------------------------------------------------------------------------
+FAILURES (first 1 of 1)
+------------------------------------------------------------------------------
+  run 0  lane 0: expected 2048, observed -2048 (delta -4096); 16/16 lanes wrong
+
+  failures per lane:
+      0    1    2    3    4    5    6    7    8    9   10   11   12   13   14   15
+      1    1    1    1    1    1    1    1    1    1    1    1    1    1    1    1
+
+==============================================================================
+  FAIL — 1/252 runs did not match golden.dot_reference().
+
+  Inspect the recorded failing stimulus. Historical v2 wraps
+  +2048 to -2048; v2.2 must return the full mathematical value.
+  For other mismatches, check both datapath and signal integrity.
+==============================================================================
+
+  JSON artifact written to C:\m1frame_build\TRITONE_reaudit_2026-10-03\verification_legacy_v2_simulated.json

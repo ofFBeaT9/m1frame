@@ -1,0 +1,37 @@
+[
+  {
+    "script": "host/characterize_board.py",
+    "revision": "v2.2",
+    "exit": 0,
+    "expected_exit": 0,
+    "matches": true
+  },
+  {
+    "script": "host/characterize_board.py",
+    "revision": "v2",
+    "exit": 2,
+    "expected_exit": 2,
+    "matches": true
+  },
+  {
+    "script": "host/characterize_board.py",
+    "revision": "v1",
+    "exit": 2,
+    "expected_exit": 2,
+    "matches": true
+  },
+  {
+    "script": "host/run_verification.py",
+    "revision": "v2.2",
+    "exit": 0,
+    "expected_exit": 0,
+    "matches": true
+  },
+  {
+    "script": "host/run_verification.py",
+    "revision": "v2",
+    "exit": 2,
+    "expected_exit": 2,
+    "matches": true
+  }
+]

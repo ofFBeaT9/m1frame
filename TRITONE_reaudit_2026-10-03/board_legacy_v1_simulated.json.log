@@ -1,0 +1,96 @@
+
+==============================================================================
+TRITONE BOARD CHARACTERISATION
+==============================================================================
+  *** SIMULATED BOARD 'v1' — NO HARDWARE INVOLVED ***
+      This rehearses the tool. It proves nothing about silicon.
+  transport: SIMULATED board 'v1' (truncating 9-bit chain, 11-bit lanes, broken sign extension) — NO HARDWARE INVOLVED
+  calibrated: revision=v1 acc_width=9 offset=1 endian=little
+
+==============================================================================
+PROBE RESULTS
+==============================================================================
+probe             if correct     if v1    OBSERVED   supports  lanes
+------------------------------------------------------------------------------
+pos_overflow            1600        64          64         v1  16/16 agree
+neg_overflow           -1600     32704       32704         v1  16/16 agree
+small_negative           -10     32758       32758         v1  16/16 agree
+worst_case             -2048         0           0         v1  16/16 agree
+positive_endpoint        2048         0           0         v1  16/16 agree
+identity                   1         1           1       both  16/16 agree  (no discrimination)
+------------------------------------------------------------------------------
+  pos_overflow     sum +1600 exceeds the 9-bit chain range; v1 wraps mod 512
+  neg_overflow     sum -1600; separates chain truncation from sign handling
+  small_negative   sum -10 stays inside 9 bits; isolates the sign-extension bug
+  worst_case       -2048 is the exact lower bound of a 12-bit accumulator
+  positive_endpoint +2048 needs 13 signed bits; old v2 returns -2048
+  identity         tiny unambiguous value; safe for framing calibration
+
+==============================================================================
+DETERMINATION
+==============================================================================
+  RTL REVISION FLASHED:  v1   *** THE KNOWN-BUGGY REVISION ***
+
+  Every discriminating probe returned the buggy answer:
+    pos_overflow     observed      64  == v1      64   (a correct board would return 1600)
+    neg_overflow     observed   32704  == v1   32704   (a correct board would return -1600)
+    small_negative   observed   32758  == v1   32758   (a correct board would return -10)
+    worst_case       observed       0  == v1       0   (a correct board would return -2048)
+    positive_endpoint observed       0  == v1       0   (a correct board would return 2048)
+
+  What this means, concretely:
+    * the partial-sum chain between processing elements is 9 bits,
+      so any dot product leaving [-256, +255] wraps mod 512;
+    * the top-level sign field is 15 bits assigned into a 16-bit
+      register, so EVERY negative output reads back as a large
+      positive near 32700.
+    * small test vectors (identity matrix, tiny activations) pass
+      anyway — which is how this survived undetected.
+
+  ACTION: the source in hdl/ is v2.2. The board is not running it.
+          Rebuild the bitstream from this working tree and reflash,
+          then re-run this tool. Do not trust any accuracy number
+          measured on this board until the rebuilt design passes complete-range checks.
+
+==============================================================================
+EVIDENCE
+==============================================================================
+  Framing (determined empirically, nothing hard-coded):
+    response data offset : 1  (v1 = 1, v2 = 2 because v2 pre-loads one byte)
+    byte order           : little-endian INT16
+    inference frame      : 0xC2 + 32 dummy bytes = 33 bytes total
+    effective acc width  : 9 bits (width carried BETWEEN processing elements)
+
+  Framing candidates from the identity reference alone:
+    offset=0 big-endian
+    offset=1 little-endian
+    (These are mathematically degenerate: little-endian bytes of a
+     small positive vector are (v,0,v,0,...), so a big-endian
+     reader one byte earlier recovers the same vector. The probes
+     below break the tie — their values have non-zero high bytes.)
+    offset=0 big    -> lane disagreement
+    offset=1 little -> consistent: v1
+
+  Datapath hypotheses tested against the probe observations:
+    v2.2 (known)             0/5 probes
+    v2 (known)               0/5 probes
+    v1 (known)               5/5 probes  <== MATCH
+    chain8/v2-sign           2/5 probes
+    chain8/v1-sign           4/5 probes
+    chain9/v2-sign           3/5 probes
+    chain10/v2-sign          2/5 probes
+    chain10/v1-sign          3/5 probes
+    chain11/v2-sign          2/5 probes
+    chain11/v1-sign          3/5 probes
+    chain12/v1-sign          3/5 probes
+    chain13/v1-sign          3/5 probes
+
+  Calibration notes:
+    - offset 1 = v1 framing (no pre-load latency, 32 dummy bytes)
+    - revision v1: 9-bit inter-PE chain, truncating (wraps mod 512); 15-bit sign field into a 16-bit register (negatives read back as large positives)
+
+  JSON report written to C:\m1frame_build\TRITONE_reaudit_2026-10-03\board_legacy_v1_simulated.json
+
+==============================================================================
+  VERDICT: v1 (BUGGY) — 9-bit truncating chain and broken sign extension
+==============================================================================

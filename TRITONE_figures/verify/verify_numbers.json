@@ -1,0 +1,233 @@
+[
+ {
+  "section": "6",
+  "claim": "receiver amount at 1 h (nmol)",
+  "printed": 2.56624,
+  "recomputed": 2.56624,
+  "pass": true
+ },
+ {
+  "section": "6",
+  "claim": "donor amount at 1 h (nmol)",
+  "printed": 7.43376,
+  "recomputed": 7.43376,
+  "pass": true
+ },
+ {
+  "section": "6",
+  "claim": "total amount (nmol)",
+  "printed": 10.0,
+  "recomputed": 10.0,
+  "pass": true
+ },
+ {
+  "section": "6",
+  "claim": "whole-interval sink estimate of P (×1e-7 m/s)",
+  "printed": 7.12844,
+  "recomputed": 7.12844,
+  "pass": true
+ },
+ {
+  "section": "6",
+  "claim": "underestimate vs input P (%)",
+  "printed": 28.7,
+  "recomputed": 28.7156,
+  "pass": true
+ },
+ {
+  "section": "Fig 4",
+  "claim": "rate constant k (×1e-4 s⁻¹)",
+  "printed": 2.0,
+  "recomputed": 2.0,
+  "pass": true
+ },
+ {
+  "section": "Fig 4",
+  "claim": "half-time to equilibrium (min)",
+  "printed": 57.8,
+  "recomputed": 57.7623,
+  "pass": true
+ },
+ {
+  "section": "Fig 4",
+  "claim": "equilibrium amount per side (nmol)",
+  "printed": 5.0,
+  "recomputed": 5.0,
+  "pass": true
+ },
+ {
+  "section": "6",
+  "claim": "1 mL receiver at 3 µM (nmol)",
+  "printed": 3.0,
+  "recomputed": 3.0,
+  "pass": true
+ },
+ {
+  "section": "6",
+  "claim": "with 0.1 mL @ 2 µM removed, replaced (nmol)",
+  "printed": 3.2,
+  "recomputed": 3.2,
+  "pass": true
+ },
+ {
+  "section": "6",
+  "claim": "without replacement, final 0.9 mL (nmol)",
+  "printed": 2.9,
+  "recomputed": 2.9,
+  "pass": true
+ },
+ {
+  "section": "7",
+  "claim": "worst-case sum M = N·2^(B−1)",
+  "printed": 2048,
+  "recomputed": 2048.0,
+  "pass": true
+ },
+ {
+  "section": "7",
+  "claim": "W = 1 + ceil(log2(M+1))",
+  "printed": 13,
+  "recomputed": 13.0,
+  "pass": true
+ },
+ {
+  "section": "7",
+  "claim": "W = B + ceil(log2(N+1))",
+  "printed": 13,
+  "recomputed": 13.0,
+  "pass": true
+ },
+ {
+  "section": "7 / Fig 5",
+  "claim": "12-bit two's-complement reading of +2048",
+  "printed": -2048,
+  "recomputed": -2048.0,
+  "pass": true
+ },
+ {
+  "section": "7",
+  "claim": "the two width formulas agree for N ≤ 4096, B = 2…16",
+  "printed": true,
+  "recomputed": true,
+  "pass": true
+ },
+ {
+  "section": "11",
+  "claim": "complete pairs (ceil)",
+  "printed": 25,
+  "recomputed": 25.0,
+  "pass": true
+ },
+ {
+  "section": "11",
+  "claim": "attempts at 20% attrition (ceil)",
+  "printed": 32,
+  "recomputed": 32.0,
+  "pass": true
+ },
+ {
+  "section": "Fig 3",
+  "claim": "feed input rate (nmol/min)",
+  "printed": 0.02,
+  "recomputed": 0.02,
+  "pass": true
+ },
+ {
+  "section": "Fig 3",
+  "claim": "loop circulation rate (nmol/min, not input)",
+  "printed": 0.5,
+  "recomputed": 0.5,
+  "pass": true
+ },
+ {
+  "section": "Fig 3",
+  "claim": "introduced after 60 min (nmol)",
+  "printed": 11.2,
+  "recomputed": 11.2,
+  "pass": true
+ },
+ {
+  "section": "Fig 3",
+  "claim": "loop-passed after 60 min (nmol)",
+  "printed": 30.0,
+  "recomputed": 30.0,
+  "pass": true
+ },
+ {
+  "section": "Fig 3",
+  "claim": "introduced after 180 min (nmol)",
+  "printed": 13.6,
+  "recomputed": 13.6,
+  "pass": true
+ },
+ {
+  "section": "Fig 3",
+  "claim": "loop-passed after 180 min (nmol, if wrongly counted)",
+  "printed": 90.0,
+  "recomputed": 90.0,
+  "pass": true
+ },
+ {
+  "section": "Fig 1",
+  "claim": "predicted receiver at 15 min (nmol)",
+  "printed": 0.824,
+  "recomputed": 0.823649,
+  "pass": true
+ },
+ {
+  "section": "Fig 1",
+  "claim": "predicted receiver at 30 min (nmol)",
+  "printed": 1.512,
+  "recomputed": 1.51162,
+  "pass": true
+ },
+ {
+  "section": "Fig 1",
+  "claim": "predicted receiver at 45 min (nmol)",
+  "printed": 2.086,
+  "recomputed": 2.08626,
+  "pass": true
+ },
+ {
+  "section": "Fig 1",
+  "claim": "predicted receiver at 60 min (nmol)",
+  "printed": 2.566,
+  "recomputed": 2.56624,
+  "pass": true
+ },
+ {
+  "section": "Fig 7",
+  "claim": "measured handoff 90% factor",
+  "printed": 1.39,
+  "recomputed": 1.38954,
+  "pass": true
+ },
+ {
+  "section": "Fig 7",
+  "claim": "assumed handoff 90% factor",
+  "printed": 3.16,
+  "recomputed": 3.16261,
+  "pass": true
+ },
+ {
+  "section": "Fig 7",
+  "claim": "output, all measured",
+  "printed": 2.09,
+  "recomputed": 2.08674,
+  "pass": true
+ },
+ {
+  "section": "Fig 7",
+  "claim": "output, one assumed",
+  "printed": 3.77,
+  "recomputed": 3.76641,
+  "pass": true
+ },
+ {
+  "section": "Fig 7",
+  "claim": "output, three assumed",
+  "printed": 7.75,
+  "recomputed": 7.75103,
+  "pass": true
+ }
+]

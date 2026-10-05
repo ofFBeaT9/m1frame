@@ -5,7 +5,7 @@
 # All other settings are backend-specific.
 
 # ── LLM Backend ──────────────────────────────────────────────────
-backend: claude           # claude | claudecli | openai | openrouter | nous | novita | nvidia_nim | ollama | vllm | lmstudio
+backend: claudecli        # claude | claudecli | openai | openrouter | nous | novita | nvidia_nim | ollama | vllm | lmstudio
 
 claudecli:                # run on the Claude Code CLI — NO API key needed (uses your `claude` login)
   model: claude-sonnet-5  # null = Claude Code's current default model; or e.g. claude-sonnet-5
@@ -76,7 +76,7 @@ nvidia_nim:               # NVIDIA NIM / Nemotron
 
 # Controller is opt-in for portable installs; enable to enforce full goal routing.
 controller:
-  enabled: false
+  enabled: true
   require_full_workflow: true
   headroom_required: true
   skillopt_required: true

@@ -1,0 +1,82 @@
+{
+  "schema": "tritone.verification/1",
+  "generated_utc": "2026-10-04T10:17:26+00:00",
+  "generated_by": "host/run_verification.py",
+  "criterion": "exact integer equality vs golden.dot_reference (no tolerance)",
+  "simulated": "v2.2",
+  "warning": "SIMULATED BOARD 'v2.2' \u2014 no hardware was involved",
+  "transport": "SIMULATED board 'v2.2' (complete-range 13-bit chain, INT16 response, offset 2) \u2014 NO HARDWARE INVOLVED",
+  "speed_hz": 8000000,
+  "host": {
+    "python": "3.13.9",
+    "platform": "Windows-11-10.0.26200-SP0",
+    "node": "acer"
+  },
+  "board_profile": {
+    "offset": 2,
+    "endian": "little",
+    "revision": "v2.2",
+    "acc_width": 13,
+    "notes": [
+      "offset 2 = v2 framing (one-byte pre-load pipeline latency, 33 dummy bytes)",
+      "revision v2.2: 13-bit inter-PE chain, full width, no truncation; correct sign extension"
+    ]
+  },
+  "result": {
+    "n_runs": 252,
+    "random_runs": 250,
+    "directed_runs": 2,
+    "seed": 20260806,
+    "passed": 252,
+    "failed": 0,
+    "unrepresentable_runs": 0,
+    "lane_failures": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "failures": [],
+    "max_abs_output": 2048,
+    "max_abs_output_case": {
+      "run": 0,
+      "activations": [
+        -128,
+        -128,
+        -128,
+        -128,
+        -128,
+        -128,
+        -128,
+        -128,
+        -128,
+        -128,
+        -128,
+        -128,
+        -128,
+        -128,
+        -128,
+        -128
+      ]
+    },
+    "max_abs_chain_partial_sum": 2048,
+    "acc_width": 13,
+    "acc_limit": 4096,
+    "headroom_bits_used": 13,
+    "headroom_remaining": 2048,
+    "elapsed_s": 0.099
+  },
+  "pass": true
+}

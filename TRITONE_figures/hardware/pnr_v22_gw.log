@@ -1,0 +1,134 @@
+Info: Using uarch 'gowin' for device 'GW1NR-LV9QN88PC6/I5'
+
+Info: Cell O_psram_ck[0] not found
+Info: Cell O_psram_ck[1] not found
+Info: Cell O_psram_ck_n[0] not found
+Info: Cell O_psram_ck_n[1] not found
+Info: Cell O_psram_cs_n[0] not found
+Info: Cell O_psram_cs_n[1] not found
+Info: Cell O_psram_reset_n[0] not found
+Info: Cell O_psram_reset_n[1] not found
+Info: Cell IO_psram_dq[0] not found
+Info: Cell IO_psram_dq[1] not found
+Info: Cell IO_psram_dq[2] not found
+Info: Cell IO_psram_dq[3] not found
+Info: Cell IO_psram_dq[4] not found
+Info: Cell IO_psram_dq[5] not found
+Info: Cell IO_psram_dq[6] not found
+Info: Cell IO_psram_dq[7] not found
+Info: Cell IO_psram_dq[8] not found
+Info: Cell IO_psram_dq[9] not found
+Info: Cell IO_psram_dq[10] not found
+Info: Cell IO_psram_dq[11] not found
+Info: Cell IO_psram_dq[12] not found
+Info: Cell IO_psram_dq[13] not found
+Info: Cell IO_psram_dq[14] not found
+Info: Cell IO_psram_dq[15] not found
+Info: Cell IO_psram_rwds[0] not found
+Info: Cell IO_psram_rwds[1] not found
+Info: Reading constraints...
+Info: Create constant nets...
+Info: Modify LUTs...
+Info: Pack IOBs...
+Info: Pack I3C IOs...
+Info: Pack MIPI IOs...
+Info: Pack diff IOBs...
+Info: Pack FFs into IO cells...
+Info: Pack IODELAY...
+Info: Pack Input Edge Monitors...
+Info: Pack IO logic...
+Info: Pack DESER16 logic...
+Info: Pack GSR...
+Info: Pack HCLK cells...
+Info: Pack DLLDLYs...
+Info: Pack wide LUTs...
+Info: Packed MUX2_LUT8:0, MUX2_LU7:0, MUX2_LUT6:0, MUX2_LUT5:15
+Info: Pack ALUs...
+Info: Pack SSRAMs...
+Info: Constrained 279 LUTFF pairs.
+Info: Pack PLL...
+Info: Pack ADC...
+Info: Pack BSRAMs...
+Info: Pack DSP...
+Info: Pack INV...
+Info: Pack buffered nets...
+Info: Pack EMCU and UserFlash cells...
+Info: Pack UserFlash cells...
+Info: Pack DQCE cells...
+Info: Pack DCS cells...
+Info: Checksum: 0x887b5c42
+
+Info: Device utilisation:
+
+Info: Running custom HCLK placer...
+Info: Placed 0 cells based on constraints.
+Info: Creating initial analytic placement for 4106 cells, random placement wirelen = 186863.
+Info: Running main analytical placer, max placement attempts per cell = 16136880.
+Info: HeAP Placer Time: 40.74s
+
+Info: Running simulated annealing placer for refinement.
+Info: SA placement time 36.64s
+
+Info: Max frequency for clock 'u_spi.clk': 129.30 MHz (PASS at 27.00 MHz)
+
+Info: Slack histogram:
+Info:  legend: * represents 2 endpoint(s)
+Info: [ 29303,  29647) |+
+Info: [ 29647,  29991) |*+
+Info: [ 29991,  30335) |+
+Info: [ 30335,  30679) |+
+Info: [ 30679,  31023) |+
+Info: [ 31023,  31367) |**+
+Info: [ 31367,  31711) |***+
+Info: [ 31711,  32055) |****+
+Info: [ 32055,  32399) |*****+
+Info: [ 32399,  32743) |**+
+Info: [ 32743,  33087) |*******+
+Info: [ 33087,  33431) |*********+
+Info: [ 33431,  33775) |****************+
+Info: [ 33775,  34119) |*************************************************+
+Info: [ 34119,  34463) |********************************************+
+Info: [ 34463,  34807) |***********+
+Info: [ 34807,  35151) |+
+Info: [ 35151,  35495) |************+
+Info: [ 35495,  35839) |******************+
+Info: [ 35839,  36183) |************************************************************ 
+Info: Checksum: 0x193511c3
+Info: Routing globals...
+
+Info: Routing..
+Info: Setting up routing queue.
+Info: Routing 25053 arcs.
+Info: Routing complete.
+Info: Router1 time 30.38s
+Info: Checksum: 0x928012f1
+
+Info: Critical path report for clock 'u_spi.clk' (posedge -> posedge):
+Info: 5.71 ns logic, 7.01 ns routing
+
+Info: Max frequency for clock 'u_spi.clk': 78.65 MHz (PASS at 27.00 MHz)
+
+Info: Slack histogram:
+Info:  legend: * represents 1 endpoint(s)
+Info: [ 24323,  24796) |+
+Info: [ 24796,  25269) |+
+Info: [ 25269,  25742) |*+
+Info: [ 25742,  26215) |** 
+Info: [ 26215,  26688) | 
+Info: [ 26688,  27161) | 
+Info: [ 27161,  27634) | 
+Info: [ 27634,  28107) | 
+Info: [ 28107,  28580) | 
+Info: [ 28580,  29053) | 
+Info: [ 29053,  29526) |****+
+Info: [ 29526,  29999) |*******+
+Info: [ 29999,  30472) |***********************************+
+Info: [ 30472,  30945) |************************************************************ 
+Info: [ 30945,  31418) |*************************************+
+Info: [ 31418,  31891) |****** 
+Info: [ 31891,  32364) | 
+Info: [ 32364,  32837) |****+
+Info: [ 32837,  33310) |****** 
+Info: [ 33310,  33783) |****** 
+
+Info: Program finished normally.

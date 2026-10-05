@@ -1,0 +1,378 @@
+===============================================================
+ tb_tpu_array - full-array regression
+===============================================================
+  N = 16   BIT_W = 8   ACC_W = BIT_W + $clog2(N+1) = 13
+  lane range        : [-4096, 4095]
+  worst case |sum|  : 2048
+  seed              : 1592594996
+  random vectors    : 512 per distribution (1536 total)
+
+-- directed: worst cases -------------------------------------
+
+---------------------------------------------------------------
+FAILURE 1   test = all +127 x all +1
+---------------------------------------------------------------
+  row          : 1
+  expected     : 2032
+  actual       : 1016
+  raw lane bits: 0001111111000   (ACC_W = 13)
+  delta        : -1016
+  activations  : 127 127 127 127 127 127 127 127 127 127 127 127 127 127 127 127
+  weight row   : 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1
+  weight codes : 10 10 10 10 10 10 10 10 10 10 10 10 10 10 10 10
+  running sum  : 127 254 381 508 635 762 889 1016 1143 1270 1397 1524 1651 1778 1905 2032
+  running sum reached [0, 2032]; an ACC_W=13 lane holds [-4096, 4095]
+  NOTE: the running sum leaves 9-bit range - this vector would
+        also have failed on the v1 truncating-chain RTL.
+---------------------------------------------------------------
+
+---------------------------------------------------------------
+FAILURE 2   test = all +127 x all +1
+---------------------------------------------------------------
+  row          : 2
+  expected     : 2032
+  actual       : 508
+  raw lane bits: 0000111111100   (ACC_W = 13)
+  delta        : -1524
+  activations  : 127 127 127 127 127 127 127 127 127 127 127 127 127 127 127 127
+  weight row   : 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1
+  weight codes : 10 10 10 10 10 10 10 10 10 10 10 10 10 10 10 10
+  running sum  : 127 254 381 508 635 762 889 1016 1143 1270 1397 1524 1651 1778 1905 2032
+  running sum reached [0, 2032]; an ACC_W=13 lane holds [-4096, 4095]
+  NOTE: the running sum leaves 9-bit range - this vector would
+        also have failed on the v1 truncating-chain RTL.
+---------------------------------------------------------------
+
+---------------------------------------------------------------
+FAILURE 3   test = all +127 x all +1
+---------------------------------------------------------------
+  row          : 3
+  expected     : 2032
+  actual       : 254
+  raw lane bits: 0000011111110   (ACC_W = 13)
+  delta        : -1778
+  activations  : 127 127 127 127 127 127 127 127 127 127 127 127 127 127 127 127
+  weight row   : 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1
+  weight codes : 10 10 10 10 10 10 10 10 10 10 10 10 10 10 10 10
+  running sum  : 127 254 381 508 635 762 889 1016 1143 1270 1397 1524 1651 1778 1905 2032
+  running sum reached [0, 2032]; an ACC_W=13 lane holds [-4096, 4095]
+  NOTE: the running sum leaves 9-bit range - this vector would
+        also have failed on the v1 truncating-chain RTL.
+---------------------------------------------------------------
+
+---------------------------------------------------------------
+FAILURE 4   test = all +127 x all +1
+---------------------------------------------------------------
+  row          : 4
+  expected     : 2032
+  actual       : -3969
+  raw lane bits: 1000001111111   (ACC_W = 13)
+  delta        : -6001
+  activations  : 127 127 127 127 127 127 127 127 127 127 127 127 127 127 127 127
+  weight row   : 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1
+  weight codes : 10 10 10 10 10 10 10 10 10 10 10 10 10 10 10 10
+  running sum  : 127 254 381 508 635 762 889 1016 1143 1270 1397 1524 1651 1778 1905 2032
+  running sum reached [0, 2032]; an ACC_W=13 lane holds [-4096, 4095]
+  NOTE: the running sum leaves 9-bit range - this vector would
+        also have failed on the v1 truncating-chain RTL.
+---------------------------------------------------------------
+
+---------------------------------------------------------------
+FAILURE 5   test = all +127 x all +1
+---------------------------------------------------------------
+  row          : 5
+  expected     : 2032
+  actual       : -1985
+  raw lane bits: 1100000111111   (ACC_W = 13)
+  delta        : -4017
+  activations  : 127 127 127 127 127 127 127 127 127 127 127 127 127 127 127 127
+  weight row   : 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1
+  weight codes : 10 10 10 10 10 10 10 10 10 10 10 10 10 10 10 10
+  running sum  : 127 254 381 508 635 762 889 1016 1143 1270 1397 1524 1651 1778 1905 2032
+  running sum reached [0, 2032]; an ACC_W=13 lane holds [-4096, 4095]
+  NOTE: the running sum leaves 9-bit range - this vector would
+        also have failed on the v1 truncating-chain RTL.
+---------------------------------------------------------------
+
+---------------------------------------------------------------
+FAILURE 6   test = all +127 x all +1
+---------------------------------------------------------------
+  row          : 6
+  expected     : 2032
+  actual       : -993
+  raw lane bits: 1110000011111   (ACC_W = 13)
+  delta        : -3025
+  activations  : 127 127 127 127 127 127 127 127 127 127 127 127 127 127 127 127
+  weight row   : 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1
+  weight codes : 10 10 10 10 10 10 10 10 10 10 10 10 10 10 10 10
+  running sum  : 127 254 381 508 635 762 889 1016 1143 1270 1397 1524 1651 1778 1905 2032
+  running sum reached [0, 2032]; an ACC_W=13 lane holds [-4096, 4095]
+  NOTE: the running sum leaves 9-bit range - this vector would
+        also have failed on the v1 truncating-chain RTL.
+---------------------------------------------------------------
+
+---------------------------------------------------------------
+FAILURE 7   test = all +127 x all +1
+---------------------------------------------------------------
+  row          : 7
+  expected     : 2032
+  actual       : -497
+  raw lane bits: 1111000001111   (ACC_W = 13)
+  delta        : -2529
+  activations  : 127 127 127 127 127 127 127 127 127 127 127 127 127 127 127 127
+  weight row   : 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1
+  weight codes : 10 10 10 10 10 10 10 10 10 10 10 10 10 10 10 10
+  running sum  : 127 254 381 508 635 762 889 1016 1143 1270 1397 1524 1651 1778 1905 2032
+  running sum reached [0, 2032]; an ACC_W=13 lane holds [-4096, 4095]
+  NOTE: the running sum leaves 9-bit range - this vector would
+        also have failed on the v1 truncating-chain RTL.
+---------------------------------------------------------------
+
+---------------------------------------------------------------
+FAILURE 8   test = all +127 x all +1
+---------------------------------------------------------------
+  row          : 8
+  expected     : 2032
+  actual       : -249
+  raw lane bits: 1111100000111   (ACC_W = 13)
+  delta        : -2281
+  activations  : 127 127 127 127 127 127 127 127 127 127 127 127 127 127 127 127
+  weight row   : 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1
+  weight codes : 10 10 10 10 10 10 10 10 10 10 10 10 10 10 10 10
+  running sum  : 127 254 381 508 635 762 889 1016 1143 1270 1397 1524 1651 1778 1905 2032
+  running sum reached [0, 2032]; an ACC_W=13 lane holds [-4096, 4095]
+  NOTE: the running sum leaves 9-bit range - this vector would
+        also have failed on the v1 truncating-chain RTL.
+---------------------------------------------------------------
+
+---------------------------------------------------------------
+FAILURE 9   test = all +127 x all +1
+---------------------------------------------------------------
+  row          : 9
+  expected     : 2032
+  actual       : -125
+  raw lane bits: 1111110000011   (ACC_W = 13)
+  delta        : -2157
+  activations  : 127 127 127 127 127 127 127 127 127 127 127 127 127 127 127 127
+  weight row   : 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1
+  weight codes : 10 10 10 10 10 10 10 10 10 10 10 10 10 10 10 10
+  running sum  : 127 254 381 508 635 762 889 1016 1143 1270 1397 1524 1651 1778 1905 2032
+  running sum reached [0, 2032]; an ACC_W=13 lane holds [-4096, 4095]
+  NOTE: the running sum leaves 9-bit range - this vector would
+        also have failed on the v1 truncating-chain RTL.
+---------------------------------------------------------------
+
+---------------------------------------------------------------
+FAILURE 10   test = all +127 x all +1
+---------------------------------------------------------------
+  row          : 10
+  expected     : 2032
+  actual       : -63
+  raw lane bits: 1111111000001   (ACC_W = 13)
+  delta        : -2095
+  activations  : 127 127 127 127 127 127 127 127 127 127 127 127 127 127 127 127
+  weight row   : 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1
+  weight codes : 10 10 10 10 10 10 10 10 10 10 10 10 10 10 10 10
+  running sum  : 127 254 381 508 635 762 889 1016 1143 1270 1397 1524 1651 1778 1905 2032
+  running sum reached [0, 2032]; an ACC_W=13 lane holds [-4096, 4095]
+  NOTE: the running sum leaves 9-bit range - this vector would
+        also have failed on the v1 truncating-chain RTL.
+---------------------------------------------------------------
+
+---------------------------------------------------------------
+FAILURE 11   test = all +127 x all +1
+---------------------------------------------------------------
+  row          : 11
+  expected     : 2032
+  actual       : 4064
+  raw lane bits: 0111111100000   (ACC_W = 13)
+  delta        : 2032
+  activations  : 127 127 127 127 127 127 127 127 127 127 127 127 127 127 127 127
+  weight row   : 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1
+  weight codes : 10 10 10 10 10 10 10 10 10 10 10 10 10 10 10 10
+  running sum  : 127 254 381 508 635 762 889 1016 1143 1270 1397 1524 1651 1778 1905 2032
+  running sum reached [0, 2032]; an ACC_W=13 lane holds [-4096, 4095]
+  NOTE: the running sum leaves 9-bit range - this vector would
+        also have failed on the v1 truncating-chain RTL.
+---------------------------------------------------------------
+
+---------------------------------------------------------------
+FAILURE 12   test = all +127 x all +1
+---------------------------------------------------------------
+  row          : 13
+  expected     : 2032
+  actual       : 1016
+  raw lane bits: 0001111111000   (ACC_W = 13)
+  delta        : -1016
+  activations  : 127 127 127 127 127 127 127 127 127 127 127 127 127 127 127 127
+  weight row   : 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1
+  weight codes : 10 10 10 10 10 10 10 10 10 10 10 10 10 10 10 10
+  running sum  : 127 254 381 508 635 762 889 1016 1143 1270 1397 1524 1651 1778 1905 2032
+  running sum reached [0, 2032]; an ACC_W=13 lane holds [-4096, 4095]
+  NOTE: the running sum leaves 9-bit range - this vector would
+        also have failed on the v1 truncating-chain RTL.
+---------------------------------------------------------------
+
+---------------------------------------------------------------
+FAILURE 13   test = all +127 x all +1
+---------------------------------------------------------------
+  row          : 14
+  expected     : 2032
+  actual       : 508
+  raw lane bits: 0000111111100   (ACC_W = 13)
+  delta        : -1524
+  activations  : 127 127 127 127 127 127 127 127 127 127 127 127 127 127 127 127
+  weight row   : 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1
+  weight codes : 10 10 10 10 10 10 10 10 10 10 10 10 10 10 10 10
+  running sum  : 127 254 381 508 635 762 889 1016 1143 1270 1397 1524 1651 1778 1905 2032
+  running sum reached [0, 2032]; an ACC_W=13 lane holds [-4096, 4095]
+  NOTE: the running sum leaves 9-bit range - this vector would
+        also have failed on the v1 truncating-chain RTL.
+---------------------------------------------------------------
+
+---------------------------------------------------------------
+FAILURE 14   test = all +127 x all +1
+---------------------------------------------------------------
+  row          : 15
+  expected     : 2032
+  actual       : 0
+  raw lane bits: 0000000000000   (ACC_W = 13)
+  delta        : -2032
+  activations  : 127 127 127 127 127 127 127 127 127 127 127 127 127 127 127 127
+  weight row   : 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1
+  weight codes : 10 10 10 10 10 10 10 10 10 10 10 10 10 10 10 10
+  running sum  : 127 254 381 508 635 762 889 1016 1143 1270 1397 1524 1651 1778 1905 2032
+  running sum reached [0, 2032]; an ACC_W=13 lane holds [-4096, 4095]
+  NOTE: the running sum leaves 9-bit range - this vector would
+        also have failed on the v1 truncating-chain RTL.
+---------------------------------------------------------------
+
+---------------------------------------------------------------
+FAILURE 15   test = all -128 x all +1
+---------------------------------------------------------------
+  row          : 0
+  expected     : -2048
+  actual       : 2048
+  raw lane bits: 0100000000000   (ACC_W = 13)
+  delta        : 4096
+  activations  : -128 -128 -128 -128 -128 -128 -128 -128 -128 -128 -128 -128 -128 -128 -128 -128
+  weight row   : 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1
+  weight codes : 10 10 10 10 10 10 10 10 10 10 10 10 10 10 10 10
+  running sum  : -128 -256 -384 -512 -640 -768 -896 -1024 -1152 -1280 -1408 -1536 -1664 -1792 -1920 -2048
+  running sum reached [-2048, 0]; an ACC_W=13 lane holds [-4096, 4095]
+  NOTE: the running sum leaves 9-bit range - this vector would
+        also have failed on the v1 truncating-chain RTL.
+---------------------------------------------------------------
+
+---------------------------------------------------------------
+FAILURE 16   test = all -128 x all +1
+---------------------------------------------------------------
+  row          : 1
+  expected     : -2048
+  actual       : 1024
+  raw lane bits: 0010000000000   (ACC_W = 13)
+  delta        : 3072
+  activations  : -128 -128 -128 -128 -128 -128 -128 -128 -128 -128 -128 -128 -128 -128 -128 -128
+  weight row   : 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1
+  weight codes : 10 10 10 10 10 10 10 10 10 10 10 10 10 10 10 10
+  running sum  : -128 -256 -384 -512 -640 -768 -896 -1024 -1152 -1280 -1408 -1536 -1664 -1792 -1920 -2048
+  running sum reached [-2048, 0]; an ACC_W=13 lane holds [-4096, 4095]
+  NOTE: the running sum leaves 9-bit range - this vector would
+        also have failed on the v1 truncating-chain RTL.
+---------------------------------------------------------------
+
+---------------------------------------------------------------
+FAILURE 17   test = all -128 x all +1
+---------------------------------------------------------------
+  row          : 2
+  expected     : -2048
+  actual       : 512
+  raw lane bits: 0001000000000   (ACC_W = 13)
+  delta        : 2560
+  activations  : -128 -128 -128 -128 -128 -128 -128 -128 -128 -128 -128 -128 -128 -128 -128 -128
+  weight row   : 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1
+  weight codes : 10 10 10 10 10 10 10 10 10 10 10 10 10 10 10 10
+  running sum  : -128 -256 -384 -512 -640 -768 -896 -1024 -1152 -1280 -1408 -1536 -1664 -1792 -1920 -2048
+  running sum reached [-2048, 0]; an ACC_W=13 lane holds [-4096, 4095]
+  NOTE: the running sum leaves 9-bit range - this vector would
+        also have failed on the v1 truncating-chain RTL.
+---------------------------------------------------------------
+
+---------------------------------------------------------------
+FAILURE 18   test = all -128 x all +1
+---------------------------------------------------------------
+  row          : 3
+  expected     : -2048
+  actual       : 256
+  raw lane bits: 0000100000000   (ACC_W = 13)
+  delta        : 2304
+  activations  : -128 -128 -128 -128 -128 -128 -128 -128 -128 -128 -128 -128 -128 -128 -128 -128
+  weight row   : 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1
+  weight codes : 10 10 10 10 10 10 10 10 10 10 10 10 10 10 10 10
+  running sum  : -128 -256 -384 -512 -640 -768 -896 -1024 -1152 -1280 -1408 -1536 -1664 -1792 -1920 -2048
+  running sum reached [-2048, 0]; an ACC_W=13 lane holds [-4096, 4095]
+  NOTE: the running sum leaves 9-bit range - this vector would
+        also have failed on the v1 truncating-chain RTL.
+---------------------------------------------------------------
+
+---------------------------------------------------------------
+FAILURE 19   test = all -128 x all +1
+---------------------------------------------------------------
+  row          : 4
+  expected     : -2048
+  actual       : 128
+  raw lane bits: 0000010000000   (ACC_W = 13)
+  delta        : 2176
+  activations  : -128 -128 -128 -128 -128 -128 -128 -128 -128 -128 -128 -128 -128 -128 -128 -128
+  weight row   : 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1
+  weight codes : 10 10 10 10 10 10 10 10 10 10 10 10 10 10 10 10
+  running sum  : -128 -256 -384 -512 -640 -768 -896 -1024 -1152 -1280 -1408 -1536 -1664 -1792 -1920 -2048
+  running sum reached [-2048, 0]; an ACC_W=13 lane holds [-4096, 4095]
+  NOTE: the running sum leaves 9-bit range - this vector would
+        also have failed on the v1 truncating-chain RTL.
+---------------------------------------------------------------
+
+---------------------------------------------------------------
+FAILURE 20   test = all -128 x all +1
+---------------------------------------------------------------
+  row          : 5
+  expected     : -2048
+  actual       : 64
+  raw lane bits: 0000001000000   (ACC_W = 13)
+  delta        : 2112
+  activations  : -128 -128 -128 -128 -128 -128 -128 -128 -128 -128 -128 -128 -128 -128 -128 -128
+  weight row   : 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1
+  weight codes : 10 10 10 10 10 10 10 10 10 10 10 10 10 10 10 10
+  running sum  : -128 -256 -384 -512 -640 -768 -896 -1024 -1152 -1280 -1408 -1536 -1664 -1792 -1920 -2048
+  running sum reached [-2048, 0]; an ACC_W=13 lane holds [-4096, 4095]
+  NOTE: the running sum leaves 9-bit range - this vector would
+        also have failed on the v1 truncating-chain RTL.
+---------------------------------------------------------------
+  (further failure dumps suppressed; still counting)
+-- directed: alternating signs -------------------------------
+-- directed: chain overflow / return -------------------------
+-- directed: lane packing ------------------------------------
+-- directed: illegal weight code -----------------------------
+-- randomised campaign ---------------------------------------
+  random dense (+/-1 only) : 512 vectors
+  random uniform ternary : 512 vectors
+  random ~90% sparse : 512 vectors
+
+-- coverage --------------------------------------------------
+  random vectors driven   : 1536
+  activation == -128      : 1650
+  activation == +127      : 1582
+  activation ==    0      : 1617
+  weight     ==   -1      : 115792
+  weight     ==    0      : 161241
+  weight     ==   +1      : 116183
+
+===============================================================
+  lane comparisons : 24976
+  passed           : 1344
+  failed           : 23632
+  coverage gates   : 0 failed
+===============================================================
+===== 23632 TESTS FAILED =====
+FATAL: sim\tb_tpu_array.v:618: tb_tpu_array: 23632 lane mismatches, 0 coverage gates failed
+       Time: 1563000  Scope: tb_tpu_array

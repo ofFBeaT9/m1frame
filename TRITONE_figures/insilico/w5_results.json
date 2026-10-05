@@ -1,0 +1,693 @@
+{
+ "pbpk": {
+  "n": 15,
+  "h_hours": 0.02,
+  "T_hours": 24.0,
+  "solves_per_simulated_day": 1417,
+  "stiffness_ratio": 13628.946384491072,
+  "fastest_tau_s": 9.979170035452,
+  "slowest_tau_h": 37.77932593747088,
+  "auc_ref": 1.7186355828786206,
+  "cmax_ref": 0.2311663659062139,
+  "tmax_ref": 0.52,
+  "schemes": [
+   {
+    "scheme": "ternary, 1 trit plane",
+    "levels_per_sign": 1,
+    "noise": 0.0,
+    "rho": 0.34772347675657755,
+    "mean_iters": 24.25970359915314,
+    "max_iters": 26,
+    "fails": 0,
+    "solves": 1417,
+    "auc_rel_err": 3.980596204275946e-13,
+    "cmax_rel_err": 2.761553293693514e-15
+   },
+   {
+    "scheme": "ternary, 1 trit plane",
+    "levels_per_sign": 1,
+    "noise": 0.01,
+    "rho": 0.34772347675657755,
+    "mean_iters": 24.27240649258998,
+    "max_iters": 26,
+    "fails": 0,
+    "solves": 1417,
+    "auc_rel_err": 7.696336121022982e-13,
+    "cmax_rel_err": 9.605402760673093e-16
+   },
+   {
+    "scheme": "2 trit planes",
+    "levels_per_sign": 4,
+    "noise": 0.0,
+    "rho": 0.09157725374912132,
+    "mean_iters": 12.137614678899082,
+    "max_iters": 13,
+    "fails": 0,
+    "solves": 1417,
+    "auc_rel_err": 4.624003185687636e-13,
+    "cmax_rel_err": 3.4819585007439958e-15
+   },
+   {
+    "scheme": "2 trit planes",
+    "levels_per_sign": 4,
+    "noise": 0.01,
+    "rho": 0.09157725374912132,
+    "mean_iters": 12.110797459421313,
+    "max_iters": 13,
+    "fails": 0,
+    "solves": 1417,
+    "auc_rel_err": 5.971540297359111e-13,
+    "cmax_rel_err": 5.643174121895442e-15
+   },
+   {
+    "scheme": "3 trit planes",
+    "levels_per_sign": 13,
+    "noise": 0.0,
+    "rho": 0.06259429369464864,
+    "mean_iters": 10.532815808045166,
+    "max_iters": 11,
+    "fails": 0,
+    "solves": 1417,
+    "auc_rel_err": 1.4474073117982284e-12,
+    "cmax_rel_err": 2.401350690168273e-16
+   },
+   {
+    "scheme": "3 trit planes",
+    "levels_per_sign": 13,
+    "noise": 0.01,
+    "rho": 0.06259429369464864,
+    "mean_iters": 10.490472829922371,
+    "max_iters": 11,
+    "fails": 0,
+    "solves": 1417,
+    "auc_rel_err": 4.339767169802954e-13,
+    "cmax_rel_err": 4.322431242302892e-15
+   },
+   {
+    "scheme": "2-bit cells",
+    "levels_per_sign": 3,
+    "noise": 0.0,
+    "rho": 0.1777903166909483,
+    "mean_iters": 15.980225988700566,
+    "max_iters": 17,
+    "fails": 0,
+    "solves": 1416,
+    "auc_rel_err": 3.080730817622847e-12,
+    "cmax_rel_err": 4.562566311319719e-15
+   },
+   {
+    "scheme": "2-bit cells",
+    "levels_per_sign": 3,
+    "noise": 0.01,
+    "rho": 0.1777903166909483,
+    "mean_iters": 15.988002822865209,
+    "max_iters": 17,
+    "fails": 0,
+    "solves": 1417,
+    "auc_rel_err": 7.353960920070978e-13,
+    "cmax_rel_err": 4.562566311319719e-15
+   },
+   {
+    "scheme": "3-bit cells (Zuo et al.)",
+    "levels_per_sign": 7,
+    "noise": 0.0,
+    "rho": 0.09193250420290865,
+    "mean_iters": 11.903316866619619,
+    "max_iters": 12,
+    "fails": 0,
+    "solves": 1417,
+    "auc_rel_err": 1.1583909629191213e-12,
+    "cmax_rel_err": 1.2006753450841366e-16
+   },
+   {
+    "scheme": "3-bit cells (Zuo et al.)",
+    "levels_per_sign": 7,
+    "noise": 0.01,
+    "rho": 0.09193250420290865,
+    "mean_iters": 11.854622441778405,
+    "max_iters": 12,
+    "fails": 0,
+    "solves": 1417,
+    "auc_rel_err": 1.780351044950423e-12,
+    "cmax_rel_err": 1.0565943036740401e-14
+   },
+   {
+    "scheme": "4-bit cells",
+    "levels_per_sign": 15,
+    "noise": 0.0,
+    "rho": 0.090365386736939,
+    "mean_iters": 11.634438955539872,
+    "max_iters": 12,
+    "fails": 0,
+    "solves": 1417,
+    "auc_rel_err": 7.918557006169189e-13,
+    "cmax_rel_err": 3.4819585007439958e-15
+   },
+   {
+    "scheme": "4-bit cells",
+    "levels_per_sign": 15,
+    "noise": 0.01,
+    "rho": 0.090365386736939,
+    "mean_iters": 11.61370056497175,
+    "max_iters": 12,
+    "fails": 0,
+    "solves": 1416,
+    "auc_rel_err": 4.5976467551237846e-12,
+    "cmax_rel_err": 0.0
+   },
+   {
+    "scheme": "6-bit cells",
+    "levels_per_sign": 63,
+    "noise": 0.0,
+    "rho": 0.012451209159721581,
+    "mean_iters": 6.637261820748059,
+    "max_iters": 7,
+    "fails": 0,
+    "solves": 1417,
+    "auc_rel_err": 1.7143307703517533e-12,
+    "cmax_rel_err": 4.92276891484496e-15
+   },
+   {
+    "scheme": "6-bit cells",
+    "levels_per_sign": 63,
+    "noise": 0.01,
+    "rho": 0.012451209159721581,
+    "mean_iters": 6.930134086097389,
+    "max_iters": 8,
+    "fails": 0,
+    "solves": 1417,
+    "auc_rel_err": 7.881089531348026e-13,
+    "cmax_rel_err": 2.401350690168273e-15
+   }
+  ],
+  "curve": [
+   [
+    0.0,
+    0.0
+   ],
+   [
+    0.5,
+    0.23109814854556224
+   ],
+   [
+    1.0,
+    0.2007607199784116
+   ],
+   [
+    1.5,
+    0.16591396684593357
+   ],
+   [
+    2.0,
+    0.14315056427499245
+   ],
+   [
+    2.5,
+    0.1282680146611726
+   ],
+   [
+    3.0,
+    0.11764619563550299
+   ],
+   [
+    3.5,
+    0.10936950652566513
+   ],
+   [
+    4.0,
+    0.10251095736098585
+   ],
+   [
+    4.5,
+    0.09661658132408203
+   ],
+   [
+    5.0,
+    0.09144763325483297
+   ],
+   [
+    5.5,
+    0.08686371731819595
+   ],
+   [
+    6.0,
+    0.08277136527517577
+   ],
+   [
+    6.5,
+    0.07910139065354316
+   ],
+   [
+    7.0,
+    0.07579867253305379
+   ],
+   [
+    7.5,
+    0.07281731086546032
+   ],
+   [
+    8.0,
+    0.0701181359686084
+   ],
+   [
+    8.5,
+    0.06766728076121045
+   ],
+   [
+    9.0,
+    0.06543525775316254
+   ],
+   [
+    9.5,
+    0.06339629515747498
+   ],
+   [
+    10.0,
+    0.061527820499104616
+   ],
+   [
+    10.5,
+    0.059810038345208434
+   ],
+   [
+    11.0,
+    0.058225574682421
+   ],
+   [
+    11.5,
+    0.05675917235293017
+   ],
+   [
+    12.0,
+    0.05539742771316838
+   ],
+   [
+    12.5,
+    0.05412856166591583
+   ],
+   [
+    13.0,
+    0.05294221991152452
+   ],
+   [
+    13.5,
+    0.05182929832018325
+   ],
+   [
+    14.0,
+    0.05078179005800208
+   ],
+   [
+    14.5,
+    0.04979265163142211
+   ],
+   [
+    15.0,
+    0.048855685433870595
+   ],
+   [
+    15.5,
+    0.04796543671321314
+   ],
+   [
+    16.0,
+    0.047117103159911466
+   ],
+   [
+    16.5,
+    0.046306455551196654
+   ],
+   [
+    17.0,
+    0.04552976808658036
+   ],
+   [
+    17.5,
+    0.04478375722221583
+   ],
+   [
+    18.0,
+    0.04406552796244984
+   ],
+   [
+    18.5,
+    0.04337252669793612
+   ],
+   [
+    19.0,
+    0.04270249978498515
+   ],
+   [
+    19.5,
+    0.04205345717176461
+   ],
+   [
+    20.0,
+    0.041423640449723166
+   ],
+   [
+    20.5,
+    0.04081149479539794
+   ],
+   [
+    21.0,
+    0.04021564432586032
+   ],
+   [
+    21.5,
+    0.03963487045232754
+   ],
+   [
+    22.0,
+    0.039068092867646516
+   ],
+   [
+    22.5,
+    0.038514352846386844
+   ],
+   [
+    23.0,
+    0.03797279857591804
+   ],
+   [
+    23.5,
+    0.03744267227145308
+   ],
+   [
+    24.0,
+    0.03692329885741399
+   ]
+  ]
+ },
+ "chip": [
+  {
+   "n": 400,
+   "grid": "40x10",
+   "nnz": 1900,
+   "cond": 2.847869572870062,
+   "scheme": "1 trit plane",
+   "iters": 37,
+   "converged": true,
+   "err": 4.636782333614732e-13
+  },
+  {
+   "n": 400,
+   "grid": "40x10",
+   "nnz": 1900,
+   "cond": 2.847869572870062,
+   "scheme": "2 trit planes",
+   "iters": 19,
+   "converged": true,
+   "err": 2.5299400977227435e-13
+  },
+  {
+   "n": 400,
+   "grid": "40x10",
+   "nnz": 1900,
+   "cond": 2.847869572870062,
+   "scheme": "3-bit cells",
+   "iters": 12,
+   "converged": true,
+   "err": 1.6514933764616538e-13
+  },
+  {
+   "n": 400,
+   "grid": "40x10",
+   "nnz": 1900,
+   "cond": 2.847869572870062,
+   "scheme": "4-bit cells",
+   "iters": 14,
+   "converged": true,
+   "err": 2.865840519704689e-13
+  },
+  {
+   "n": 1600,
+   "grid": "80x20",
+   "nnz": 7800,
+   "cond": 5.274263729319335,
+   "scheme": "1 trit plane",
+   "iters": 200,
+   "converged": false,
+   "err": 0.883870832679359
+  },
+  {
+   "n": 1600,
+   "grid": "80x20",
+   "nnz": 7800,
+   "cond": 5.274263729319335,
+   "scheme": "2 trit planes",
+   "iters": 27,
+   "converged": true,
+   "err": 6.861542210312952e-13
+  },
+  {
+   "n": 1600,
+   "grid": "80x20",
+   "nnz": 7800,
+   "cond": 5.274263729319335,
+   "scheme": "3-bit cells",
+   "iters": 63,
+   "converged": true,
+   "err": 2.552541392254163e-13
+  },
+  {
+   "n": 1600,
+   "grid": "80x20",
+   "nnz": 7800,
+   "cond": 5.274263729319335,
+   "scheme": "4-bit cells",
+   "iters": 13,
+   "converged": true,
+   "err": 1.1129313756113882e-13
+  },
+  {
+   "n": 6400,
+   "grid": "160x40",
+   "nnz": 31600,
+   "cond": null,
+   "scheme": "1 trit plane",
+   "iters": 200,
+   "converged": false,
+   "err": 3.509493645055502e+28
+  },
+  {
+   "n": 6400,
+   "grid": "160x40",
+   "nnz": 31600,
+   "cond": null,
+   "scheme": "2 trit planes",
+   "iters": 200,
+   "converged": false,
+   "err": 603097.7502101953
+  },
+  {
+   "n": 6400,
+   "grid": "160x40",
+   "nnz": 31600,
+   "cond": null,
+   "scheme": "3-bit cells",
+   "iters": 18,
+   "converged": true,
+   "err": 3.663714593926796e-13
+  },
+  {
+   "n": 6400,
+   "grid": "160x40",
+   "nnz": 31600,
+   "cond": null,
+   "scheme": "4-bit cells",
+   "iters": 20,
+   "converged": true,
+   "err": 3.762906543242415e-13
+  }
+ ],
+ "cpu_us_per_dense_solve": {
+  "17": 34.248955999942154,
+  "128": 383.7506950003444,
+  "1024": 40114.44460002167
+ },
+ "settings": {
+  "tol": 1e-12,
+  "maxit": 200,
+  "seed": 20261029
+ },
+ "runtime_s": 25.785076379776,
+ "cpu_sparse_chip": {
+  "400": {
+   "factor_us": 1049.7922000013205,
+   "solve_us": 59.50425599985465
+  },
+  "1600": {
+   "factor_us": 6116.613350002353,
+   "solve_us": 129.2449040001884
+  },
+  "6400": {
+   "factor_us": 26332.365749999553,
+   "solve_us": 1455.6952640000418
+  }
+ },
+ "chip_fgmres": [
+  {
+   "n": 400,
+   "scheme": "1 trit plane",
+   "noise": 0.0,
+   "fgmres_iters": 34,
+   "fgmres_ok": true,
+   "ir_iters": 37,
+   "ir_ok": true
+  },
+  {
+   "n": 400,
+   "scheme": "1 trit plane",
+   "noise": 0.01,
+   "fgmres_iters": 34,
+   "fgmres_ok": true,
+   "ir_iters": 37,
+   "ir_ok": true
+  },
+  {
+   "n": 400,
+   "scheme": "2 trit planes",
+   "noise": 0.0,
+   "fgmres_iters": 14,
+   "fgmres_ok": true,
+   "ir_iters": 18,
+   "ir_ok": true
+  },
+  {
+   "n": 400,
+   "scheme": "2 trit planes",
+   "noise": 0.01,
+   "fgmres_iters": 14,
+   "fgmres_ok": true,
+   "ir_iters": 18,
+   "ir_ok": true
+  },
+  {
+   "n": 400,
+   "scheme": "3-bit cells",
+   "noise": 0.0,
+   "fgmres_iters": 10,
+   "fgmres_ok": true,
+   "ir_iters": 12,
+   "ir_ok": true
+  },
+  {
+   "n": 400,
+   "scheme": "3-bit cells",
+   "noise": 0.01,
+   "fgmres_iters": 10,
+   "fgmres_ok": true,
+   "ir_iters": 12,
+   "ir_ok": true
+  },
+  {
+   "n": 1600,
+   "scheme": "1 trit plane",
+   "noise": 0.0,
+   "fgmres_iters": 54,
+   "fgmres_ok": true,
+   "ir_iters": 200,
+   "ir_ok": false
+  },
+  {
+   "n": 1600,
+   "scheme": "1 trit plane",
+   "noise": 0.01,
+   "fgmres_iters": 112,
+   "fgmres_ok": true,
+   "ir_iters": 200,
+   "ir_ok": false
+  },
+  {
+   "n": 1600,
+   "scheme": "2 trit planes",
+   "noise": 0.0,
+   "fgmres_iters": 18,
+   "fgmres_ok": true,
+   "ir_iters": 27,
+   "ir_ok": true
+  },
+  {
+   "n": 1600,
+   "scheme": "2 trit planes",
+   "noise": 0.01,
+   "fgmres_iters": 18,
+   "fgmres_ok": true,
+   "ir_iters": 27,
+   "ir_ok": true
+  },
+  {
+   "n": 1600,
+   "scheme": "3-bit cells",
+   "noise": 0.0,
+   "fgmres_iters": 22,
+   "fgmres_ok": true,
+   "ir_iters": 63,
+   "ir_ok": true
+  },
+  {
+   "n": 1600,
+   "scheme": "3-bit cells",
+   "noise": 0.01,
+   "fgmres_iters": 24,
+   "fgmres_ok": true,
+   "ir_iters": 63,
+   "ir_ok": true
+  },
+  {
+   "n": 6400,
+   "scheme": "1 trit plane",
+   "noise": 0.0,
+   "fgmres_iters": 119,
+   "fgmres_ok": true,
+   "ir_iters": 200,
+   "ir_ok": false
+  },
+  {
+   "n": 6400,
+   "scheme": "1 trit plane",
+   "noise": 0.01,
+   "fgmres_iters": 251,
+   "fgmres_ok": true,
+   "ir_iters": 200,
+   "ir_ok": false
+  },
+  {
+   "n": 6400,
+   "scheme": "2 trit planes",
+   "noise": 0.0,
+   "fgmres_iters": 43,
+   "fgmres_ok": true,
+   "ir_iters": 200,
+   "ir_ok": false
+  },
+  {
+   "n": 6400,
+   "scheme": "2 trit planes",
+   "noise": 0.01,
+   "fgmres_iters": 70,
+   "fgmres_ok": true,
+   "ir_iters": 200,
+   "ir_ok": false
+  },
+  {
+   "n": 6400,
+   "scheme": "3-bit cells",
+   "noise": 0.0,
+   "fgmres_iters": 14,
+   "fgmres_ok": true,
+   "ir_iters": 18,
+   "ir_ok": true
+  },
+  {
+   "n": 6400,
+   "scheme": "3-bit cells",
+   "noise": 0.01,
+   "fgmres_iters": 14,
+   "fgmres_ok": true,
+   "ir_iters": 18,
+   "ir_ok": true
+  }
+ ]
+}

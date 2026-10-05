@@ -1,0 +1,9 @@
+[mcp_servers.m1frame]
+command = "python"
+args = ["C:/m1frame_build/scripts/launch_managed.py"]
+
+[shell_environment_policy]
+inherit = "core"
+
+[shell_environment_policy.set]
+M1FRAME_HOME = "C:/m1frame_build"

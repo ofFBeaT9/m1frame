@@ -1,0 +1,1371 @@
+--- a/tritone_v2/Makefile
++++ b/tritone_v2/Makefile
+@@ -10,18 +10,19 @@
+ 	@echo "Tritone v2"
+ 	@echo ""
+ 	@echo "  Host, no hardware needed:"
+-	@echo "    make check          test + probes + both simulated boards (the gate)"
++	@echo "    make check          host tests + probes + three simulated revisions + RTL"
+ 	@echo "    make test           pytest"
+ 	@echo "    make probes         print the revision-discriminating probe table"
+ 	@echo "    make sim-v1         characterise a simulated BUGGY board"
+-	@echo "    make sim-v2         characterise a simulated CORRECT board"
++	@echo "    make sim-v22        characterize the complete-range simulated candidate"
++	@echo "    make sim-v2         recognize legacy v2 overflow (expected rejection)"
+ 	@echo ""
+ 	@echo "  RTL simulation (needs iverilog):"
+-	@echo "    make hdl            run both Verilog testbenches"
++	@echo "    make hdl            run array, SPI and parameter testbenches"
+ 	@echo ""
+ 	@echo "  ON THE PI, with the Tang Nano wired and flashed:"
+ 	@echo "    make characterize   WHICH BITSTREAM IS ON THE BOARD?  <-- run this first"
+-	@echo "    make verify         250-vector exact-equality check vs the golden model"
++	@echo "    make verify         250 random + 2 endpoint exact-equality checks vs the golden model"
+ 	@echo "    make bench          throughput, reported in tiers"
+ 	@echo "    make power          INA219 power log"
+ 	@echo ""
+@@ -29,10 +30,10 @@
+ 
+ # ---------------------------------------------------------------- host checks
+ .PHONY: check
+-check: test probes sim-v1 sim-v2
++check: test probes sim-v1 sim-v2 sim-v22 hdl
+ 	@echo ""
+ 	@echo "=============================================================="
+-	@echo "  GATE PASSED — safe to flash and move to the hardware targets"
++	@echo "  HOST + RTL GATES PASSED — routing/timing and board qualification still required"
+ 	@echo "=============================================================="
+ 
+ .PHONY: test
+@@ -43,11 +44,13 @@
+ probes:
+ 	$(PYTHON) golden/datapath_model.py
+ 
+-.PHONY: sim-v1 sim-v2
++.PHONY: sim-v1 sim-v2 sim-v22
+ sim-v1:
+-	$(PYTHON) host/characterize_board.py --simulate v1
++	$(PYTHON) host/characterize_board.py --simulate v1; test $$? -eq 2
+ sim-v2:
+-	$(PYTHON) host/characterize_board.py --simulate v2
++	$(PYTHON) host/characterize_board.py --simulate v2; test $$? -eq 2
++sim-v22:
++	$(PYTHON) host/characterize_board.py --simulate v2.2
+ 
+ # ------------------------------------------------------------------ RTL sims
+ .PHONY: hdl
+--- a/tritone_v2/README.md
++++ b/tritone_v2/README.md
+@@ -1,6 +1,6 @@
+ # Tritone v2 — ternary FPGA accelerator, host tooling, and verification
+ 
+-A 16×16 ternary-weight systolic array on a $20 Tang Nano 9K (Gowin GW1NR-9C),
++A 16×16 combinational ternary-weight array on a $20 Tang Nano 9K (Gowin GW1NR-9C),
+ driven from a Raspberry Pi 5 over SPI. Zero DSP blocks **by choice** — the chip
+ has 20 hardware multipliers and the design deliberately uses none.
+ 
+@@ -9,54 +9,37 @@
+ 
+ ---
+ 
+-## Start here
++## Current source: v2.2 (3 October 2026)
+ 
+-```bash
+-make check
+-```
++The accumulator and top-level bus now use **13-bit internal lanes** so both
++-2048 and +2048 are exact. The SPI protocol remains 16 signed 16-bit words
++at response offset 2; packing and payload length are unchanged. This is a
++source revision, not a statement about the bitstream currently on any board.
+ 
+-That runs the full host test suite, prints the revision-discriminating probe
+-table, and characterises **both** a simulated correct board and a simulated
+-buggy one. It needs no FPGA and no Raspberry Pi. If it is not green, do not
+-flash anything.
++| Datapath fingerprint | Positive endpoint (-128 x -1, 16 terms) | Status |
++|---|---:|---|
++| v1 | 0 | 9-bit inter-PE truncation and broken sign extension |
++| v2 | -2048 | 12-bit lane overflows; not complete-range correct |
++| v2.2 | +2048 | Complete-range source and simulation candidate |
+ 
+-Then, on the Pi with the board wired and flashed:
++Calibration now includes the positive-endpoint probe. Its fingerprint is
++compatible with the named arithmetic model; it does not prove a source hash,
++exact physical width, routed timing or correctness on every stimulus.
++`BoardProfile.is_correct` is true only for the v2.2 fingerprint. Diagnostic
++inference still exposes old-board results unchanged; it does not silently
++repair arithmetic. The layer quantizer's symmetric [-127,127] range remains
++compatible with v2, but that does not qualify full-range [-128,127] operation.
+ 
+-```bash
+-make characterize     # <-- ALWAYS FIRST
+-```
++Run `make check` for host tests, known-revision simulations and RTL tests
++(requires Python dependencies and Icarus Verilog). Legacy simulated v1/v2
++characterization must return rejection code 2; v2.2 must return 0. The verifier
++always includes both directed extrema plus the requested random vectors and
++counts every mismatch as a failure. No overflow cases are excluded from PASS.
+ 
+----
+-
+-## Why `characterize` comes first
+-
+-Two bitstream revisions of this design exist in the wild:
+-
+-| | v1 (buggy) | v2 (correct) |
+-|---|---|---|
+-| inter-PE chain | **9 bits, truncating** — wraps mod 512 | 12 bits, full width |
+-| array output lanes | 11 bits | 12 bits |
+-| top-level sign field | **15 bits into a 16-bit reg** — every negative reads back ≈ +32700 | correct sign extension |
+-| SPI framing | 32 dummy bytes, data at offset 1 | 33 dummy bytes, data at offset 2 |
+-
+-A v1 board does not fail loudly. It returns plausible-looking integers that are
+-silently wrong — on ~68% of full-range random inputs, including sign inversions.
+-An audit of this project already lost an afternoon to reading a stale copy of
+-the source and concluding the wrong thing about live hardware.
+-
+-So the host software **never assumes** which revision is flashed. It sends
+-probes whose responses differ between revisions and identifies the board from
+-its own answers:
+-
+-| probe | correct board | v1 board |
+-|---|---|---|
+-| `pos_overflow` (16 × +100) | `1600` | `64` |
+-| `neg_overflow` (16 × −100) | `−1600` | `32704` |
+-| `small_negative` (−10) | `−10` | `32758` |
+-| `worst_case` (16 × −128) | `−2048` | `0` |
+-
+-`host/characterize_board.py` tests ten datapath hypotheses, not two, and prints
+-a verdict with the evidence. Board identity is positive evidence, never a guess.
++Before using a physical board, synthesize and route the revised source, review
++timing/resources and then run characterization and exact verification on the
++board. Host and RTL simulations do not establish physical timing or power.
++See ../TRITONE_reaudit_2026-10-03/RESULTS.md for the current check record.
+ 
+ ---
+ 
+@@ -103,22 +86,18 @@
+ 
+ ## Measurement honesty
+ 
+-Prior throughput figures for this project were wrong by three orders of
+-magnitude, in the flattering direction:
++The 27 MHz clock has a 37 ns period; it does not by itself prove that the
++combinational array settles in one cycle. Establish the path delay with timing
++analysis after routing. A 50-byte SPI transaction at 8 MHz has an ideal wire
++time of 50 microseconds before software gaps and overhead. Record weight load,
++activation transfer, inference and host work separately for the actual trace.
+ 
+-```
+-FPGA compute        ~37 ns    1 cycle @ 27 MHz (the array is combinational)
+-SPI transaction     ~50 µs    50 bytes @ 8 MHz          → ~1350× transfer-bound
+-observed wall-clock ~50 ms    what actually got measured → Python, ~1000× more
+-```
+-
+-A number like "1,200 inferences in 60 s" describes the Python interpreter, not
+-silicon, and must never appear beside a power figure. `bench.py` reports the
+-three tiers separately and prints the implied array utilisation (~0.03%) so the
+-gap cannot be overlooked.
+-
+-**The design is transfer-bound.** Making the array bigger or faster buys nothing
+-until the weight path moves off SPI into the GW1NR-9's on-package 8 MB PSRAM.
++Do not label an assumed one-result-per-clock ceiling as measured silicon
++throughput. `bench.py` includes a theoretical utilization denominator; it is
++not a routed timing result. An observed host rate can be paired with power
++only when both measurements cover the same complete task and system boundary.
++Decide whether SPI, software, weights, memory or compute limits the workload
++from those measurements before selecting a memory/architecture change.
+ 
+ ---
+ 
+@@ -138,7 +117,7 @@
+ - `pytest.ini` anchors the rootdir here on purpose. Without it pytest walks up to
+   `m1frame_build/pyproject.toml`, whose `python_files = ["qa_validate.py"]`
+   matches nothing in this tree — so every suite would collect **zero** tests and
+-  exit 0. Do not delete it.
++  exit with no tests collected. Do not delete it.
+ - **Wiring — one map, and it is not the one in the old docs.**
+ 
+   | signal | Pi header | Tang Nano header |
+--- a/tritone_v2/golden/datapath_model.py
++++ b/tritone_v2/golden/datapath_model.py
+@@ -24,7 +24,8 @@
+ ----------------------------
+ v1  chain_w = BIT_W+1 = 9   truncating; array output lanes 11 bits;
+                             top-level sign field 15 bits into a 16-bit reg
+-v2  chain_w = acc_w  = 12   full width; lanes 12 bits; correct sign extension
++v2  chain_w = acc_w  = 12   positive endpoint +2048 wraps to -2048
++v2.2 chain_w = acc_w = 13   complete INT8 x ternary range; same INT16 wire format
+ 
+ No hardware, no FPGA toolchain and no third-party packages beyond numpy are
+ required to run this file or its tests.
+@@ -32,6 +33,7 @@
+ from __future__ import annotations
+ 
+ from dataclasses import dataclass
++from operator import index
+ from typing import Sequence
+ 
+ BIT_W: int = 8      # activation precision (INT8)
+@@ -44,16 +46,19 @@
+ def required_acc_width(n: int = N, bit_w: int = BIT_W) -> int:
+     """Minimum signed accumulator width for an n-wide INT8 x ternary dot product.
+ 
+-    Worst case magnitude is n * 2^(bit_w-1); signed two's complement needs
+-    ceil(log2(n)) extra bits above bit_w.
+-
+-        n=16, bit_w=8  -> 12 bits  (range -2048..2047, worst case -2048)
++    Both signs of n * 2^(bit_w-1) are reachable because weights include -1.
++    The positive endpoint requires 1 + ceil(log2(n * 2^(bit_w-1) + 1))
++    bits, equivalently bit_w + n.bit_length() for positive integer n.
++
++        n=16, bit_w=8  -> 13 bits  (must include BOTH -2048 and +2048)
+         n=26, bit_w=8  -> 13 bits
+     """
++    n, bit_w = index(n), index(bit_w)
+     if n < 1:
+         raise ValueError("n must be >= 1")
+-    extra = (n - 1).bit_length()          # ceil(log2(n)) for n>1, 0 for n==1
+-    return bit_w + extra
++    if bit_w < 1:
++        raise ValueError("bit_w must be >= 1")
++    return bit_w + n.bit_length()
+ 
+ 
+ def sgn(v: int, bits: int) -> int:
+@@ -74,6 +79,7 @@
+         raise ValueError(f"length mismatch: {len(acts)} acts vs {len(w)} weights")
+     total = 0
+     for a, wi in zip(acts, w):
++        a, wi = index(a), index(wi)  # Python integers avoid numpy INT8 overflow.
+         if wi not in (-1, 0, 1):
+             raise ValueError(f"ternary weight must be -1, 0 or +1; got {wi}")
+         if not (-128 <= a <= 127):
+@@ -93,9 +99,10 @@
+     acc_w    width of the accumulator and of the array output lane.
+     chain_w  width actually carried BETWEEN processing elements. In the v1
+              RTL this was BIT_W+1 = 9 while acc_w was 12, which is precisely
+-             the truncation bug. Defaults to acc_w (v2, correct).
++             the truncation bug. Defaults to acc_w (v2.2 complete range).
+     """
+     n = len(acts)
++    dot_reference(acts, w)  # Validate semantic values and matching lengths.
+     if acc_w is None:
+         acc_w = required_acc_width(n)
+     if chain_w is None:
+@@ -104,8 +111,9 @@
+     chain = 0
+     for col in range(n):
+         carried = sgn(chain, chain_w)          # truncation happens here in v1
+-        wi = w[col]
+-        prod = -acts[col] if wi == -1 else (acts[col] if wi == 1 else 0)
++        wi = index(w[col])
++        act = index(acts[col])
++        prod = -act if wi == -1 else (act if wi == 1 else 0)
+         chain = sgn(carried + prod, acc_w)
+     return sgn(chain, acc_w)
+ 
+@@ -154,7 +162,7 @@
+     name: str
+     activations: list[int]
+     weights_row: list[int]
+-    expect_correct: int      # what a v2 (correct) board returns
++    expect_correct: int      # full mathematical result (v2.2)
+     expect_v1: int           # what a v1 (truncating/sign-broken) board returns
+     rationale: str
+ 
+@@ -218,7 +226,17 @@
+         rationale="-2048 is the exact lower bound of a 12-bit accumulator",
+     ))
+ 
+-    # --- Probe 5: identity, used for SPI offset/endianness calibration ----
++    # This distinguishes the old 12-bit v2 from complete-range v2.2.
++    acts = [-128] * n
++    w = [-1] * n
++    probes.append(Probe(
++        name="positive_endpoint", activations=acts, weights_row=w,
++        expect_correct=dot_reference(acts, w),
++        expect_v1=readback_v1(dot_rtl(acts, w, 12, 9) & 0x7FF),
++        rationale="+2048 needs 13 signed bits; old v2 returns -2048",
++    ))
++
++    # --- Identity, used for SPI offset/endianness calibration -------------
+     acts = list(range(1, n + 1))
+     w = [1] + [0] * (n - 1)
+     probes.append(Probe(
+--- a/tritone_v2/hdl/top_tang_nano.v
++++ b/tritone_v2/hdl/top_tang_nano.v
+@@ -1,65 +1,9 @@
+-// ============================================================================
+-// top_tang_nano.v - Top-level for Tang Nano 9K Tritone TPU bitstream
+-//
+-// Ties everything together:
+-//   - 27 MHz on-board clock (clk_27m)
+-//   - S1 button as active-low reset
+-//   - SPI slave bridging to Pi (Mode 0 master)
+-//   - 16-element activation memory (INT8)
+-//   - 256-element weight memory (2-bit ternary)
+-//   - 16x16 ternary array (combinatorial)
+-//   - Protocol state machine decoding 0xC0 / 0xC1 / 0xC2 commands
+-//   - Heartbeat LED on pin 10
+-//
+-// SPI Protocol (3 commands):
+-//   0xC0 + 16 INT8 bytes        -> load activation vector
+-//   0xC1 + 64 packed bytes      -> load 256 ternary weights (4/byte LSB-first)
+-//   0xC2 + 33 dummy bytes       -> trigger inference, read 16 x INT16 LE back
+-//
+-// ---------------------------------------------------------------------------
+-// FIX HISTORY
+-// ---------------------------------------------------------------------------
+-// v2 - Datapath width fix, paired with tpu_array.v v2.
+-//
+-//   tpu_array.v v2 widened its partial-sum datapath from a truncated 9-bit
+-//   path to a full 12-bit path (ACC_W = BIT_W + 4 = 12). The array output
+-//   bus is now 12-bit lanes instead of 11-bit lanes.
+-//
+-//   This top-level is updated to match:
+-//     - psum_bus is now (BIT_W+4)*N = 12*16 bits wide
+-//     - the psum_lat latch sign-extends each 12-bit lane to 16 bits
+-//       (was 11 -> 16; now 12 -> 16)
+-//
+-//   SPI readback framing is unchanged: 16 x INT16 little-endian. Note the
+-//   host driver auto-calibrates the response byte offset, so the one-byte
+-//   pre-load latency (data appears at offset 2) needs no host-side change.
+-//
+-// v2.1 - ACC_W derived instead of hard-coded. (2026-08-06)
+-//
+-//   `localparam ACC_W = BIT_W + 4` was correct only for N = 16 and would
+-//   have silently under-sized the readback sign extension at any other N.
+-//   It is now `BIT_W + $clog2(N)`, matching tpu_array.v v2.1. The two index
+-//   slices that were written as literal bit ranges for N = 16 - the
+-//   activation write index and the readback lane index - are now derived
+-//   from N as well. For N = 16 every one of these evaluates to exactly the
+-//   old constant, so the shipping bitstream is unchanged:
+-//       ACC_W       = 8 + $clog2(16) = 12      (was 8 + 4  = 12)
+-//       ACT_IDX_W   = $clog2(16)     =  4  ->  count[3:0]  (unchanged)
+-//       OUT_IDX_W   = $clog2(32)     =  5  ->  count[4:1]  (unchanged)
+-//
+-//   ACC_W is intentionally NOT passed to the tpu_array instance: it is a
+-//   derived parameter there and overriding it trips that module's guard.
+-//
+-// ---------------------------------------------------------------------------
+-// Simulated by sim/tb_top_spi.v, which drives this module through the real
+-// three-command SPI protocol and checks all 32 readback bytes. That is the
+-// only testbench that can see the readback sign extension and the byte
+-// framing; sim/tb_tpu_array.v cannot reach either.
+-//
+-// Author: Mahdad
+-// License: MIT
+-// ============================================================================
+-
++// Tritone v2.2 top-level: 13-bit internal sums at N=16, BIT_W=8.
++// Original author: Mahdad. License: MIT.
++// Protocol unchanged: C0+16 activation bytes; C1+64 weight bytes;
++// C2+33 dummy bytes returns 16 INT16 little-endian words at offset 2.
++// The former 12-bit v2 cannot represent the positive endpoint +2048.
++// Array widening does NOT require a new wire format or weight encoding.
+ `default_nettype none
+ `timescale 1ns / 1ps
+ 
+@@ -82,10 +26,13 @@
+     localparam integer N     = 16;          // array dimension
+     localparam integer BIT_W = 8;           // activation precision (INT8)
+ 
+-    // Partial-sum lane width. MUST equal tpu_array's derived ACC_W, which is
+-    // BIT_W + ceil(log2(N)) - not the literal BIT_W + 4, which only happens
+-    // to be right at N = 16. Changing N here changes both automatically.
+-    localparam integer ACC_W = BIT_W + $clog2(N);          // = 12 at N = 16
++    // Must match the array and fit inside the INT16 wire word.
++    localparam integer ACC_W = BIT_W + $clog2(N+1); // 13 at N=16
++    generate
++        if (ACC_W > 16) begin : g_wire_width_guard
++            accumulator_does_not_fit_INT16_protocol u_invalid_width ();
++        end
++    endgenerate
+ 
+     // Index widths for the protocol counters, derived so they follow N.
+     localparam integer ACT_IDX_W = $clog2(N);              // = 4  -> count[3:0]
+@@ -159,9 +106,9 @@
+ 
+     // ------------------------------------------------------------------------
+     // Ternary 16x16 array
+-    //   partial_sums is N lanes of ACC_W (=12) bits each.
+-    // ------------------------------------------------------------------------
+-    wire signed [ACC_W*N - 1:0] psum_bus;   // 16 x INT12
++    //   partial_sums is N lanes of ACC_W (=13) bits each.
++    // ------------------------------------------------------------------------
++    wire signed [ACC_W*N - 1:0] psum_bus;   // 16 x INT13
+ 
+     // ACC_W is deliberately not overridden here - it is derived inside
+     // tpu_array from N and BIT_W, and that module rejects a manual value.
+@@ -206,8 +153,8 @@
+                         CMD_LOAD_W:   begin state <= STATE_W;   count <= 8'd0; end
+                         CMD_INFER: begin
+                             // Latch all 16 partial sums.
+-                            // Each lane is ACC_W = 12 bits; sign-extend the
+-                            // top bit (bit 11) up to a full 16-bit value.
++                            // Each lane is ACC_W = 13 bits; sign-extend the
++                            // top bit (bit 12) up to a full 16-bit value.
+                             for (idx = 0; idx < N; idx = idx + 1) begin
+                                 psum_lat[idx] <=
+                                     {{(16-ACC_W){psum_bus[ACC_W*idx + (ACC_W-1)]}},
+--- a/tritone_v2/hdl/tpu_array.v
++++ b/tritone_v2/hdl/tpu_array.v
+@@ -1,87 +1,10 @@
+-// ============================================================================
+-// tpu_array.v - N x N grid of ternary processing elements
+-//
+-// For Tang Nano 9K (8640 LUT4), N=16 fits comfortably (~1500 LUTs used).
+-// Each row computes one output neuron's activation as a dot-product of the
+-// shared input activation vector with that row's column of weights.
+-//
+-// Activations are shared across all rows (one per column).
+-// Weights are stationary (one 2-bit ternary code per PE).
+-// Partial sums propagate left-to-right within each row.
+-//
+-// All paths are combinatorial - no pipeline stages.
+-// Zero DSP blocks by construction: the ternary multiply is a mux + negate,
+-// never a `*` operator, so nothing can infer a hardware multiplier.
+-//
+-// ---------------------------------------------------------------------------
+-// THE PE IS INLINE. THERE IS NO ternary_pe.v IN THIS PROJECT.
+-// ---------------------------------------------------------------------------
+-// An earlier revision instantiated a separate `ternary_pe` module whose
+-// psum_in port was sized [BIT_W:0] - the 9-bit port that WAS the v1 bug. That
+-// file has been deleted from this repository rather than kept as dead code:
+-// its continued presence next to a module that no longer instantiates it is
+-// what led an auditor to read the wrong datapath widths. If you are looking
+-// for the PE, it is the ~15 lines marked "Inlined ternary PE" below, and it
+-// is covered by sim/tb_tpu_array.v at the array level - which is the only
+-// level at which the historical bug is observable.
+-//
+-// ---------------------------------------------------------------------------
+-// FIX HISTORY
+-// ---------------------------------------------------------------------------
+-// v2 - Datapath width fix.
+-//
+-//   The previous version passed the running partial sum between PEs as
+-//       .psum_in (psum_chain[col][BIT_W:0])      // = bits [8:0], 9 bits
+-//   even though psum_chain was 12 bits wide. This truncated the running
+-//   sum to 9-bit two's complement AT EVERY PE, so any dot-product whose
+-//   intermediate or final value left the range [-256, +255] wrapped
+-//   around. The bug was invisible for small test vectors (identity matrix,
+-//   tiny activations) but corrupted every real PINN inference.
+-//
+-//   A 16-wide dot product of INT8 activations (range [-128, +127]) with
+-//   ternary weights ({-1, 0, +1}) has a worst-case magnitude of
+-//       16 * 128 = 2048
+-//   which needs a 12-bit signed datapath (range [-2048, +2047]).
+-//
+-//   This version:
+-//     - keeps the full 12-bit running sum across the whole chain
+-//       (no [BIT_W:0] truncation slice)
+-//     - widens the partial_sums output bus to 12-bit lanes
+-//     - inlines the ternary PE logic, removing the dependency on
+-//       ternary_pe.v whose psum_in port was sized for the old 9-bit path
+-//
+-// v2.1 - ACC_W is now derived, not hard-coded. (2026-08-06)
+-//
+-//   ACC_W was written as `BIT_W + 4`, which is the correct answer only for
+-//   N = 16. The general requirement is
+-//       ACC_W = BIT_W + ceil(log2(N))
+-//   so a planned N = 26 array needs 13 bits, not 12. `BIT_W + 4` would have
+-//   silently kept 12 and re-created the v1 wrap-around at a different N.
+-//   ACC_W is now `BIT_W + $clog2(N)` and is guarded against manual override
+-//   (see g_acc_w_guard below). For N = 16 / BIT_W = 8 this is bit-identical
+-//   to the previous constant: $clog2(16) = 4, ACC_W = 12, bus = 192 bits.
+-//
+-//   No functional change for the shipping N = 16 configuration.
+-//
+-// ---------------------------------------------------------------------------
+-// KNOWN RANGE LIMIT - read before changing N or BIT_W
+-// ---------------------------------------------------------------------------
+-//   ACC_W = BIT_W + ceil(log2(N)) covers every dot product in the INT8 x
+-//   ternary space EXCEPT exactly one point:
+-//
+-//       activations all -2^(BIT_W-1)  x  weights all -1   =  +N * 2^(BIT_W-1)
+-//       (N=16, BIT_W=8:  all -128 x all -1  =  +2048)
+-//
+-//   +2048 is one past the top of a 12-bit two's complement lane
+-//   ([-2048, +2047]), so that single vector wraps to -2048. Every other
+-//   combination fits, including the symmetric -2048 case (all -128 x all +1).
+-//   Making it exact costs one more bit on every lane (192 -> 208 bits of
+-//   output bus) and changes the SPI-visible lane width, so it is deliberately
+-//   NOT done here. sim/tb_tpu_array.v drives this vector, checks the exact
+-//   wrapped value, and prints an ACCUMULATOR RANGE NOTICE so the limit can
+-//   never be discovered by surprise in the field.
+-// ============================================================================
+-
++// Tritone v2.2: complete signed activation x ternary arithmetic.
++// Both +/- N*2^(BIT_W-1) must fit. The minimum width is
++// BIT_W + $clog2(N+1), including N=1 and powers of two.
++// N=16, BIT_W=8 uses 13-bit internal lanes. The top-level SPI still
++// sends 16 signed 16-bit words, with unchanged command and byte framing.
++// Historical v2 used 12-bit lanes and wrapped +2048 to -2048.
++// All processing elements remain combinational; no multiplier is used.
+ `default_nettype none
+ `timescale 1ns / 1ps
+ 
+@@ -89,19 +12,8 @@
+     parameter integer N     = 16,      // array dimension N x N
+     parameter integer BIT_W = 8,       // activation precision (INT8)
+ 
+-    // ------------------------------------------------------------------------
+-    // DERIVED - DO NOT OVERRIDE AT INSTANTIATION.
+-    //
+-    // ACC_W = BIT_W + ceil(log2(N)). It is declared as a `parameter` rather
+-    // than a `localparam` only because Verilog elaborates the ANSI port list
+-    // before the module body, and partial_sums has to be sized by it. The
+-    // generate guard in the body turns any hand override into a hard
+-    // elaboration error, so this cannot silently disagree with the datapath.
+-    //
+-    //   N = 16 -> $clog2(16) = 4 -> ACC_W = 12   (worst case |sum| = 2048)
+-    //   N = 26 -> $clog2(26) = 5 -> ACC_W = 13   (worst case |sum| = 3328)
+-    // ------------------------------------------------------------------------
+-    parameter integer ACC_W = BIT_W + $clog2(N)
++    // Derived port width; manual mismatches fail elaboration.
++    parameter integer ACC_W = BIT_W + $clog2(N+1)
+ )(
+     input  wire signed [BIT_W*N - 1:0]  activations,    // N x INT8 packed
+     input  wire        [2*N*N - 1:0]    weights,        // N*N x 2-bit packed
+@@ -119,10 +31,10 @@
+     // outcome. A false generate branch is never elaborated, so this costs
+     // nothing when ACC_W is correct.
+     // ------------------------------------------------------------------------
+-    localparam integer ACC_W_REQUIRED = BIT_W + $clog2(N);
++    localparam integer ACC_W_REQUIRED = BIT_W + $clog2(N+1);
+ 
+     generate
+-        if (ACC_W != ACC_W_REQUIRED) begin : g_acc_w_guard
++        if (N < 1 || BIT_W < 1 || ACC_W != ACC_W_REQUIRED) begin : g_acc_w_guard
+             ACC_W_is_derived_do_not_override u_illegal_parameter_override ();
+         end
+     endgenerate
+--- a/tritone_v2/host/bench.py
++++ b/tritone_v2/host/bench.py
+@@ -215,7 +215,7 @@
+                                  formatter_class=argparse.RawDescriptionHelpFormatter)
+     ap.add_argument("--iterations", type=int, default=500)
+     ap.add_argument("--speed-hz", type=int, default=8_000_000)
+-    ap.add_argument("--simulate", choices=("v1", "v2"), default=None,
++    ap.add_argument("--simulate", choices=("v1", "v2", "v2.2"), default=None,
+                     help="run against a simulated board (no hardware)")
+     ap.add_argument("--json", type=Path, default=Path("logs/bench.json"))
+     args = ap.parse_args()
+--- a/tritone_v2/host/characterize_board.py
++++ b/tritone_v2/host/characterize_board.py
+@@ -27,7 +27,7 @@
+     python host/characterize_board.py                 # real board
+     python host/characterize_board.py --simulate v1   # rehearse, no hardware
+ 
+-Exit codes:  0 = v2 (correct)   2 = v1 (buggy)   3 = inconclusive   1 = error
++Exit codes: 0 = v2.2 probes exact; 2 = legacy v1/v2; 3 = inconclusive; 1 = error.
+ """
+ from __future__ import annotations
+ 
+@@ -78,7 +78,8 @@
+     disagreeing lane means the answer below cannot be trusted.
+     """
+     rows: list[dict[str, Any]] = []
+-    tally = {"v2": 0, "v1": 0, "both": 0, "neither": 0}
++    tally = {"full_precision": 0, "v1": 0, "legacy_v2_endpoint": 0, "both": 0, "neither": 0}
++    legacy_v2 = next(h for h in REVISION_HYPOTHESES if h.label == "v2")
+ 
+     for probe in build_probes(N):
+         lanes = tpu.run_probe(probe)
+@@ -86,12 +87,16 @@
+         agree = len(set(lanes)) == 1
+ 
+         discriminates = probe.expect_correct != probe.expect_v1
+-        if not discriminates:
++        if not agree:
++            supports = "neither"
++        elif not discriminates:
+             supports = "both" if observed == probe.expect_correct else "neither"
+         elif observed == probe.expect_correct:
+-            supports = "v2"
++            supports = "full_precision"
+         elif observed == probe.expect_v1:
+             supports = "v1"
++        elif observed == predict_probe(probe, legacy_v2):
++            supports = "legacy_v2_endpoint"
+         else:
+             supports = "neither"
+         tally[supports] += 1
+@@ -137,9 +142,9 @@
+ 
+     _hdr("DETERMINATION")
+ 
+-    if profile.revision == "v2" and tally["neither"] == 0 and tally["v1"] == 0:
+-        headline = "v2 (CORRECT) — full 12-bit datapath, correct sign extension"
+-        print("  RTL REVISION FLASHED:  v2   (the CORRECT revision)")
++    if profile.is_correct and all(r["lanes_agree"] and r["observed"] == r["expect_correct"] for r in rows):
++        headline = "v2.2 — complete-range 13-bit datapath, correct sign extension"
++        print("  DATAPATH FINGERPRINT: v2.2 (13-bit complete range)")
+         print()
+         print("  Every discriminating probe returned the full-precision answer:")
+         for r in discriminating:
+@@ -150,6 +155,10 @@
+         print("  The board computes what golden/datapath_model.dot_reference()")
+         print("  computes. Proceed to host/run_verification.py for an exact-")
+         print("  equality sweep over random vectors.")
++    elif profile.revision == "v2":
++        headline = "v2 — legacy 12-bit datapath; +2048 overflows to -2048"
++        print("  " + headline)
++        print("  This is not a full-range arithmetic pass. Run exact verification.")
+     elif profile.revision == "v1":
+         headline = "v1 (BUGGY) — 9-bit truncating chain and broken sign extension"
+         print("  RTL REVISION FLASHED:  v1   *** THE KNOWN-BUGGY REVISION ***")
+@@ -169,17 +178,17 @@
+         print("    * small test vectors (identity matrix, tiny activations) pass")
+         print("      anyway — which is how this survived undetected.")
+         print()
+-        print("  ACTION: the source in hdl/ IS v2. The board is not running it.")
++        print("  ACTION: the source in hdl/ is v2.2. The board is not running it.")
+         print("          Rebuild the bitstream from this working tree and reflash,")
+         print("          then re-run this tool. Do not trust any accuracy number")
+-        print("          measured on this board until it reports v2.")
++        print("          measured on this board until the rebuilt design passes complete-range checks.")
+     else:
+         headline = "INCONCLUSIVE — matches neither known revision"
+         print("  RTL REVISION FLASHED:  *** INCONCLUSIVE ***")
+         print()
+         print("  The board answered and framing calibrated, but the arithmetic")
+         print("  matches neither known revision.")
+-        print(f"    probes supporting v2      : {tally['v2']}")
++        print(f"    full-precision probes      : {tally['full_precision']}")
+         print(f"    probes supporting v1      : {tally['v1']}")
+         print(f"    probes matching neither   : {tally['neither']}")
+         print()
+@@ -319,7 +328,7 @@
+                         help="SPI clock in Hz (default 1000000 — low on purpose, "
+                              "so a board with the old bitstream can still be "
+                              "identified; use --speed 8000000 to check the link)")
+-    parser.add_argument("--simulate", choices=["v1", "v2"], default=None,
++    parser.add_argument("--simulate", choices=["v1", "v2", "v2.2"], default=None,
+                         help="run against a simulated board instead of hardware")
+     parser.add_argument("--out", type=Path, default=DEFAULT_REPORT,
+                         help=f"JSON report path (default {DEFAULT_REPORT})")
+@@ -370,9 +379,9 @@
+         print(f"\n  JSON report written to {args.out}")
+ 
+     print(f"\n{RULE}\n  VERDICT: {headline}\n{RULE}")
+-    if revision == "v2":
++    if revision == "v2.2" and all(r["lanes_agree"] and r["observed"] == r["expect_correct"] for r in result["probes"]):
+         return EXIT_OK
+-    if revision == "v1":
++    if revision in ("v1", "v2"):
+         return EXIT_V1
+     return EXIT_INCONCLUSIVE
+ 
+--- a/tritone_v2/host/pinn_full_verify.py
++++ b/tritone_v2/host/pinn_full_verify.py
+@@ -35,7 +35,7 @@
+   the width of the BUGGY v1 inter-PE chain.  Sizing the experiment to the
+   defect means a v1 board would have passed this test, which is exactly
+   backwards.  The ceiling here comes from
+-  golden.datapath_model.required_acc_width() — 12 bits, |psum| < 2048 — which
++  golden.datapath_model.required_acc_width() — 13 bits, |psum| < 4096 — which
+   is what CORRECT hardware must provide, whatever is currently flashed.
+ 
+ Exit codes:  0 = every tile exact   2 = mismatches   1 = could not run
+@@ -194,8 +194,8 @@
+         print(f"  board     : {tpu.profile.summary()}")
+         for note in tpu.profile.notes:
+             print(f"              - {note}")
+-        if tpu.profile.revision != "v2":
+-            print(f"\n  NOTE: this board is '{tpu.profile.revision}', not v2. "
++        if tpu.profile.revision not in ("v2", "v2.2"):
++            print(f"\n  NOTE: this board is '{tpu.profile.revision}', not v2/v2.2. "
+                   "Mismatches below are")
+             print("        expected. Run host/characterize_board.py for the "
+                   "diagnosis.")
+--- a/tritone_v2/host/pinn_harness.py
++++ b/tritone_v2/host/pinn_harness.py
+@@ -113,9 +113,9 @@
+ THIN = "-" * 78
+ 
+ #: The width correct hardware must carry between processing elements, derived
+-#: from the golden model rather than asserted here.  12 bits at N=16.
++#: from the golden model rather than asserted here.  13 bits at N=16 (v2.2).
+ ACC_WIDTH: int = required_acc_width(N, BIT_W)
+-ACC_LIMIT: int = 1 << (ACC_WIDTH - 1)          # 2048
++ACC_LIMIT: int = 1 << (ACC_WIDTH - 1)          # 4096
+ 
+ #: Tolerance on the DEQUANTIZED layer output — and only there.
+ #:
+@@ -931,7 +931,7 @@
+                    help="solve for Delta* exactly instead of t*E[|W|]")
+     q.add_argument("--max-psum", type=int, default=None,
+                    help=f"ceiling for |partial sum| anywhere along the chain "
+-                        f"(default {ACC_LIMIT - 1} = the 12-bit accumulator bound)")
++                        f"(default {ACC_LIMIT - 1} = the complete-range accumulator bound)")
+ 
+     r = parser.add_argument_group("run")
+     r.add_argument("--n-test", type=int, default=20,
+@@ -951,7 +951,7 @@
+                    help="SPI clock in Hz (default 8000000; spi_slave.v v2 is "
+                         "good to 13 MHz, v1 could not read back above ~4 MHz — "
+                         "see docs/PROTOCOL.md section 6)")
+-    b.add_argument("--simulate", choices=("v1", "v2"), default=None,
++    b.add_argument("--simulate", choices=("v1", "v2", "v2.2"), default=None,
+                    help="run against a simulated board instead of hardware")
+ 
+     o = parser.add_argument_group("output")
+--- a/tritone_v2/host/pinn_tile_verify.py
++++ b/tritone_v2/host/pinn_tile_verify.py
+@@ -203,8 +203,8 @@
+         print(f"  board     : {tpu.profile.summary()}")
+         for note in tpu.profile.notes:
+             print(f"              - {note}")
+-        if tpu.profile.revision != "v2":
+-            print(f"\n  NOTE: this board is '{tpu.profile.revision}', not v2. "
++        if tpu.profile.revision not in ("v2", "v2.2"):
++            print(f"\n  NOTE: this board is '{tpu.profile.revision}', not v2/v2.2. "
+                   "Mismatches below are")
+             print("        expected. Run host/characterize_board.py for the "
+                   "diagnosis.")
+--- a/tritone_v2/host/run_verification.py
++++ b/tritone_v2/host/run_verification.py
+@@ -28,6 +28,7 @@
+ from __future__ import annotations
+ 
+ import argparse
++from itertools import chain
+ import json
+ import platform
+ import sys
+@@ -59,8 +60,8 @@
+ DEFAULT_RUNS = 250
+ DEFAULT_REPORT = REPO_ROOT / "logs" / "verification.json"
+ 
+-ACC_W = required_acc_width(N, BIT_W)          # 12
+-ACC_LIMIT = 1 << (ACC_W - 1)                  # 2048
++ACC_W = required_acc_width(N, BIT_W)          # 13
++ACC_LIMIT = 1 << (ACC_W - 1)                  # 4096
+ INT8_MIN, INT8_MAX = -(1 << (BIT_W - 1)), (1 << (BIT_W - 1)) - 1
+ 
+ RULE = "=" * 78
+@@ -91,6 +92,8 @@
+ 
+ 
+ def verify(tpu: TernaryTPU, n_runs: int, seed: int, max_report: int) -> dict[str, Any]:
++    if n_runs < 1 or max_report < 0:
++        raise ValueError("n_runs must be positive and max_report nonnegative")
+     rng = np.random.default_rng(seed)
+     passed = failed = 0
+     unrepresentable_runs = 0
+@@ -101,8 +104,10 @@
+     max_output_case: dict[str, Any] = {}
+     started = time.perf_counter()
+ 
+-    for run in range(n_runs):
+-        acts, weights = make_case(rng)
++    # Directed extrema are mandatory. Random tests almost never reach +2048.
++    directed = [([-128] * N, [[w] * N for _ in range(N)]) for w in (-1, 1)]
++    cases = chain(directed, (make_case(rng) for _ in range(n_runs)))
++    for run, (acts, weights) in enumerate(cases):
+         expected = array_reference(acts, weights)
+ 
+         peak_chain = max(chain_peak(acts, row) for row in weights)
+@@ -112,24 +117,13 @@
+             max_output_case = {"run": run, "activations": acts}
+         max_chain = max(max_chain, peak_chain)
+ 
+-        # A dot product of +2048 is reachable (act = -128, weight = -1) but is
+-        # NOT representable in 12-bit two's complement, whose positive maximum
+-        # is +2047. Correct hardware must wrap there. Counting that as a
+-        # hardware defect would be a bug in the verifier, so it is separated
+-        # out rather than silently blamed on the board.
+-        representable = peak_chain < ACC_LIMIT and all(
+-            -ACC_LIMIT <= v < ACC_LIMIT for v in expected
+-        )
++        representable = all(-ACC_LIMIT <= v < ACC_LIMIT for v in expected)
++        if not representable:
++            raise AssertionError("Reference outside complete-range contract")
+ 
+         tpu.load_weights(flatten_weight_matrix(weights))
+         tpu.load_activations(acts)
+         observed = tpu.infer()
+-
+-        if not representable:
+-            unrepresentable_runs += 1
+-            if observed == expected:
+-                passed += 1
+-            continue
+ 
+         if observed == expected:
+             passed += 1
+@@ -154,7 +148,9 @@
+             })
+ 
+     return {
+-        "n_runs": n_runs,
++        "n_runs": n_runs + len(directed),
++        "random_runs": n_runs,
++        "directed_runs": len(directed),
+         "seed": seed,
+         "passed": passed,
+         "failed": failed,
+@@ -166,7 +162,7 @@
+         "max_abs_chain_partial_sum": max_chain,
+         "acc_width": ACC_W,
+         "acc_limit": ACC_LIMIT,
+-        "headroom_bits_used": max_chain,
++        "headroom_bits_used": max_chain.bit_length() + 1,
+         "headroom_remaining": ACC_LIMIT - max_chain,
+         "elapsed_s": round(time.perf_counter() - started, 3),
+     }
+@@ -180,15 +176,10 @@
+     print(f"  criterion            : EXACT integer equality on all {N} lanes")
+     print(f"  passed               : {r['passed']}")
+     print(f"  failed               : {r['failed']}")
+-    if r["unrepresentable_runs"]:
+-        print(f"  excluded             : {r['unrepresentable_runs']} run(s) whose true "
+-              f"result falls outside INT{ACC_W} range")
+-        print(f"                         (|sum| = {ACC_LIMIT} is reachable but not "
+-              f"representable; correct hardware wraps)")
+     print(f"  elapsed              : {r['elapsed_s']} s")
+ 
+     print(f"\n{THIN}\nACCUMULATOR HEADROOM\n{THIN}")
+-    print(f"  accumulator width            : {ACC_W} bits, range "
++    print(f"  required accumulator width   : {ACC_W} bits, range "
+           f"[{-ACC_LIMIT}, {ACC_LIMIT - 1}]")
+     print(f"  max |output value| observed  : {r['max_abs_output']}")
+     print(f"  max |partial sum| observed   : {r['max_abs_chain_partial_sum']}  "
+@@ -215,7 +206,7 @@
+ 
+ 
+ def print_verdict(tpu: TernaryTPU, r: dict[str, Any]) -> bool:
+-    ok = r["failed"] == 0
++    ok = r["n_runs"] > 0 and r["failed"] == 0 and r["passed"] == r["n_runs"]
+     print(f"\n{RULE}")
+     if ok:
+         print(f"  PASS — {r['passed']}/{r['n_runs']} runs matched "
+@@ -230,7 +221,7 @@
+             print("  identified the flashed bitstream as v1, whose 9-bit chain")
+             print("  wraps and whose sign extension is broken. These are not new")
+             print("  failures to investigate — they are the same defect. Reflash")
+-            print("  with the v2 bitstream built from hdl/ and re-run.")
++            print("  with a validated v2.2 bitstream built from hdl/ and re-run.")
+         elif tpu.profile.revision == "unknown":
+             print()
+             print("  characterize_board could not identify this bitstream either.")
+@@ -238,9 +229,9 @@
+             print("  before investigating these mismatches individually.")
+         else:
+             print()
+-            print("  The board identified as v2 but does not compute v2 results.")
+-            print("  That combination is not explained by either known revision:")
+-            print("  suspect SPI signal integrity first (--speed 1000000).")
++            print("  Inspect the recorded failing stimulus. Historical v2 wraps")
++            print("  +2048 to -2048; v2.2 must return the full mathematical value.")
++            print("  For other mismatches, check both datapath and signal integrity.")
+     print(RULE)
+     return ok
+ 
+@@ -259,7 +250,7 @@
+     parser.add_argument("--bus", type=int, default=0)
+     parser.add_argument("--device", type=int, default=0)
+     parser.add_argument("--speed", type=int, default=8_000_000, help="SPI clock in Hz")
+-    parser.add_argument("--simulate", choices=["v1", "v2"], default=None,
++    parser.add_argument("--simulate", choices=["v1", "v2", "v2.2"], default=None,
+                         help="run against a simulated board instead of hardware")
+     parser.add_argument("--max-report", type=int, default=10,
+                         help="how many failing runs to print in full (default 10)")
+@@ -292,9 +283,9 @@
+             print(f"  board     : {tpu.profile.summary()}")
+             for note in tpu.profile.notes:
+                 print(f"              - {note}")
+-            if tpu.profile.revision != "v2":
++            if not tpu.profile.is_correct:
+                 print()
+-                print(f"  NOTE: this board is '{tpu.profile.revision}', not v2. "
++                print(f"  NOTE: this board is '{tpu.profile.revision}', not complete-range v2.2. "
+                       "Mismatches below are")
+                 print("        expected. Run host/characterize_board.py for the diagnosis.")
+             print(f"\n  running {args.n_runs} random vectors "
+--- a/tritone_v2/host/sim_board.py
++++ b/tritone_v2/host/sim_board.py
+@@ -46,6 +46,7 @@
+     "BoardSpec",
+     "V1_SPEC",
+     "V2_SPEC",
++    "V22_SPEC",
+     "SPECS",
+     "SimBoard",
+     "SimulatedTransport",
+@@ -82,7 +83,7 @@
+     description="truncating 9-bit chain, 11-bit lanes, broken sign extension",
+ )
+ 
+-#: The correct revision.  Full 12-bit chain (ACC_W = BIT_W + 4), 12-bit lanes,
++#: Historical v2: positive endpoint overflows.  Full 12-bit chain (ACC_W = BIT_W + 4), 12-bit lanes,
+ #: correct sign extension, and a one-byte pre-load so data starts at offset 2
+ #: (33 dummy bytes).
+ V2_SPEC = BoardSpec(
+@@ -90,7 +91,12 @@
+     description="full 12-bit chain, correct sign extension, 1-byte pre-load",
+ )
+ 
+-SPECS: dict[str, BoardSpec] = {"v1": V1_SPEC, "v2": V2_SPEC}
++V22_SPEC = BoardSpec(
++    name="v2.2", chain_w=13, acc_w=13, readback="v2", offset=2,
++    description="complete-range 13-bit chain, INT16 response, offset 2",
++)
++
++SPECS: dict[str, BoardSpec] = {"v1": V1_SPEC, "v2": V2_SPEC, "v2.2": V22_SPEC}
+ 
+ 
+ @dataclass
+@@ -103,7 +109,7 @@
+     ``TernaryTPU.infer_batched`` legal.
+     """
+ 
+-    spec: BoardSpec = V2_SPEC
++    spec: BoardSpec = V22_SPEC
+     #: Weight memory initialises to 2'b01 (= zero) exactly as the RTL's
+     #: `initial` block does, so an un-loaded board returns all zeros.
+     weights: list[int] = field(default_factory=lambda: [0] * (N * N))
+@@ -205,7 +211,7 @@
+ 
+     def __init__(self, board: SimBoard | None = None, spec: BoardSpec | None = None) -> None:
+         if board is None:
+-            board = SimBoard(spec=spec or V2_SPEC)
++            board = SimBoard(spec=spec or V22_SPEC)
+         self.board = board
+         self.closed = False
+         self.description = (
+--- a/tritone_v2/host/tpu_driver.py
++++ b/tritone_v2/host/tpu_driver.py
+@@ -18,7 +18,9 @@
+         first response byte, giving one byte of pipeline latency — data
+         therefore starts at response offset 2, not 1.
+ 
+-Because the two revisions differ in BOTH arithmetic and SPI framing, a driver
++    v2.2 uses 13-bit internal lanes to include +2048, with unchanged v2 framing.
++
++Because legacy revisions differ in arithmetic and SPI framing, a driver
+ that hard-codes either one will silently produce garbage against the other.
+ So this driver assumes nothing.  It:
+ 
+@@ -96,7 +98,7 @@
+ N_WEIGHTS: int = N * N                # 256 ternary weights
+ WEIGHT_BYTES: int = N_WEIGHTS // 4    # 64 packed bytes, 4 weights per byte
+ RESPONSE_DATA_BYTES: int = 2 * N      # 16 x INT16 = 32 bytes
+-ACC_W_NOMINAL: int = required_acc_width(N, BIT_W)   # 12
++ACC_W_NOMINAL: int = required_acc_width(N, BIT_W)   # 13, v2.2
+ 
+ #: Ternary weight -> 2-bit code.  hdl/tpu_array.v decodes 00 = -1, 01 = 0,
+ #: 10 = +1; 11 is unused and must never be transmitted.
+@@ -404,7 +406,7 @@
+     """Replicate one probe row across all N rows, flattened row-major.
+ 
+     Every lane then computes the same dot product, so a single probe yields
+-    16 independent confirmations — and any lane that disagrees with the other
++    16 consistency checks sharing the same stimulus and hardware — and any lane that disagrees with the other
+     15 is evidence of a bus/wiring fault rather than an arithmetic revision.
+     """
+     return flatten_weight_matrix([list(row) for _ in range(N)])
+@@ -444,7 +446,7 @@
+ 
+ 
+ def _build_hypotheses() -> list[RevisionHypothesis]:
+-    """The two known revisions plus a sweep, so a THIRD build is recognisable.
++    """The known v1/v2/v2.2 arithmetic behaviors plus a width/readback sweep.
+ 
+     Four divergent source copies exist; assuming the board must be v1 or v2 is
+     exactly the assumption that cost this project time already.  Sweeping the
+@@ -452,11 +454,12 @@
+     gets described precisely instead of being dumped into 'unknown'.
+     """
+     hyps = [
+-        RevisionHypothesis("v2", chain_w=12, readback="v2", known=True),
+-        RevisionHypothesis("v1", chain_w=9, readback="v1", known=True),
++        RevisionHypothesis("v2.2", chain_w=13, acc_w=13, readback="v2", known=True),
++        RevisionHypothesis("v2", chain_w=12, acc_w=12, readback="v2", known=True),
++        RevisionHypothesis("v1", chain_w=9, acc_w=12, readback="v1", known=True),
+     ]
+     seen = {(h.chain_w, h.readback) for h in hyps}
+-    for chain_w in range(BIT_W, ACC_W_NOMINAL + 1):        # 8..12
++    for chain_w in range(BIT_W, ACC_W_NOMINAL + 1):        # 8..13
+         for readback in ("v2", "v1"):
+             if (chain_w, readback) in seen:
+                 continue
+@@ -492,14 +495,14 @@
+ 
+     offset: int          # response byte offset where data starts
+     endian: str          # 'little' or 'big'
+-    revision: str        # 'v1', 'v2', or 'unknown'
++    revision: str        # 'v1', 'v2', 'v2.2', or 'unknown'
+     acc_width: int       # inferred accumulator width in bits
+     notes: list[str] = field(default_factory=list)
+ 
+-    #: True when the arithmetic matches the correct (v2) datapath.
++    #: True only for the complete-range v2.2 fingerprint; not a full hardware qualification.
+     @property
+     def is_correct(self) -> bool:
+-        return self.revision == "v2"
++        return self.revision == "v2.2"
+ 
+     @property
+     def calibrated(self) -> bool:
+--- a/tritone_v2/sim/Makefile
++++ b/tritone_v2/sim/Makefile
+@@ -12,7 +12,7 @@
+ IFLAGS := -g2012 -Wall
+ 
+ .PHONY: all
+-all: array top
++all: array top ranges
+ 	@echo ""
+ 	@echo "==================== ALL RTL TESTBENCHES PASSED ===================="
+ 
+@@ -27,6 +27,12 @@
+ 	$(VVP) $(BUILD)/tb_array
+ 
+ # Drives the real SPI protocol through the top level and decodes the response.
++.PHONY: ranges
++ranges: | $(BUILD)
++	$(IVERILOG) $(IFLAGS) -s tb_range_parameters -o $(BUILD)/tb_ranges $(HDL)/tpu_array.v tb_range_parameters.v
++	$(VVP) $(BUILD)/tb_ranges
++
++# Drives the real SPI protocol through the top level and decodes the response.
+ # Catches: sign-extension width, byte framing, response offset, and MISO launch
+ # timing against the master's sample point. Runs at the HOST driver's 8 MHz by
+ # default - override with +sclk_khz=<n>, but never to make a failing run pass.
+--- a/tritone_v2/sim/tb_top_spi.v
++++ b/tritone_v2/sim/tb_top_spi.v
+@@ -62,7 +62,7 @@
+     // ------------------------------------------------------------------------
+     localparam integer N     = 16;
+     localparam integer BIT_W = 8;
+-    localparam integer ACC_W = BIT_W + $clog2(N);          // = 12
++    localparam integer ACC_W = BIT_W + $clog2(N+1);          // = 13
+ 
+     localparam integer LANE_MIN = -(1 << (ACC_W - 1));
+     localparam integer LANE_MAX =  (1 << (ACC_W - 1)) - 1;
+@@ -188,12 +188,7 @@
+         reg signed [15:0]      s;
+         begin
+             v = ref_dot(r);
+-            if (v > LANE_MAX || v < LANE_MIN) begin
+-                t = v;                     // physically wraps into the lane
+-                s = t;                     // then sign-extends to 16
+-            end else begin
+-                s = v;
+-            end
++            s = v; // Independent full-precision reference, no lane wrap.
+             exp_word = s;
+         end
+     endfunction
+@@ -469,14 +464,8 @@
+             mism = 0;
+             for (r = 0; r < N; r = r + 1) begin
+                 exp_full = ref_dot(r);
+-                if (hard && (exp_full > LANE_MAX || exp_full < LANE_MIN)) begin
+-                    n_unrep = n_unrep + 1;
+-                    $display("  RANGE NOTICE: '%0s' lane %0d true sum %0d exceeds the",
+-                             cur_label, r, exp_full);
+-                    $display("                ACC_W=%0d lane range [%0d, %0d]; checking the",
+-                             ACC_W, LANE_MIN, LANE_MAX);
+-                    $display("                exact wrapped value instead.");
+-                end
++                if (hard && (exp_full > LANE_MAX || exp_full < LANE_MIN))
++                    $fatal(1, "Legal input exceeds accumulator range: %0d", exp_full);
+ 
+                 got_u = {rx_buf[RESP_OFFSET + 2*r + 1], rx_buf[RESP_OFFSET + 2*r]};
+                 exp_u = exp_word(r);
+@@ -898,6 +887,11 @@
+         stim_prefix(ACT_MIN, 1);
+         run_case("prefix rows, acts -128 (to -2048)", 1, 1, 1);
+ 
++        // The positive endpoint was absent from this protocol regression.
++        // Its last lane must return +2048 as bytes 00 08, not 00 F8.
++        stim_prefix(ACT_MIN, -1);
++        run_case("positive endpoint +2048 over SPI", 1, 1, 1);
++
+         // Every lane positive, up to +2032.
+         stim_prefix(ACT_MAX, 1);
+         run_case("prefix rows, acts +127 (to +2032)", 1, 1, 1);
+--- a/tritone_v2/sim/tb_tpu_array.v
++++ b/tritone_v2/sim/tb_tpu_array.v
+@@ -46,11 +46,11 @@
+     // ------------------------------------------------------------------------
+     localparam integer N     = 16;
+     localparam integer BIT_W = 8;
+-    localparam integer ACC_W = BIT_W + $clog2(N);      // = 12 at N = 16
++    localparam integer ACC_W = BIT_W + $clog2(N+1);      // = 13 at N = 16
+ 
+     // Representable range of one signed ACC_W-bit lane.
+-    localparam integer LANE_MIN = -(1 << (ACC_W - 1)); // -2048
+-    localparam integer LANE_MAX =  (1 << (ACC_W - 1)) - 1;  // +2047
++    localparam integer LANE_MIN = -(1 << (ACC_W - 1)); // -4096
++    localparam integer LANE_MAX =  (1 << (ACC_W - 1)) - 1;  // +4095
+ 
+     // INT8 activation range.
+     localparam integer ACT_MIN = -(1 << (BIT_W - 1));  // -128
+@@ -301,20 +301,11 @@
+             for (r = 0; r < N; r = r + 1) begin
+                 exp_full = ref_dot(r);
+ 
+-                if (exp_full > LANE_MAX || exp_full < LANE_MIN) begin
+-                    // Not a datapath bug: an ACC_W-bit register physically
+-                    // cannot hold this value. Demand the exact two's
+-                    // complement wrap and record it loudly.
+-                    exp_hw  = wrap_to_lane(exp_full);
+-                    n_unrep = n_unrep + 1;
+-                    $display("  RANGE NOTICE: test '%0s' row %0d true sum = %0d is outside",
+-                             cur_label, r, exp_full);
+-                    $display("                the ACC_W=%0d lane range [%0d, %0d];",
+-                             ACC_W, LANE_MIN, LANE_MAX);
+-                    $display("                requiring the exact wrapped value %0d.", exp_hw);
+-                end else begin
+-                    exp_hw = exp_full;
+-                end
++                // Full mathematical equality is the requirement. Never
++                // substitute a wrapped oracle for an unrepresentable result.
++                exp_hw = exp_full;
++                if (exp_full > LANE_MAX || exp_full < LANE_MIN)
++                    $fatal(1, "Accumulator cannot represent legal input result %0d", exp_full);
+ 
+                 got = lane_val(r);
+ 
+@@ -344,10 +335,10 @@
+             set_acts_const(ACT_MAX); set_w_const(1);   apply; check_all;   // +2032
+ 
+             cur_label = "all -128 x all +1";
+-            set_acts_const(ACT_MIN); set_w_const(1);   apply; check_all;   // -2048
++            set_acts_const(ACT_MIN); set_w_const(1);   apply; check_all;   // -4096
+ 
+             // The one unrepresentable point in the whole INT8 x ternary space:
+-            // +2048 needs ACC_W+1 bits. Expect the exact wrap to -2048.
++            // +2048 must now return +2048, not the historical wrap to -2048.
+             cur_label = "all -128 x all -1";
+             set_acts_const(ACT_MIN); set_w_const(-1);  apply; check_all;   // +2048!
+ 
+@@ -552,7 +543,7 @@
+         $display("===============================================================");
+         $display(" tb_tpu_array - full-array regression");
+         $display("===============================================================");
+-        $display("  N = %0d   BIT_W = %0d   ACC_W = BIT_W + $clog2(N) = %0d",
++        $display("  N = %0d   BIT_W = %0d   ACC_W = BIT_W + $clog2(N+1) = %0d",
+                  N, BIT_W, ACC_W);
+         $display("  lane range        : [%0d, %0d]", LANE_MIN, LANE_MAX);
+         $display("  worst case |sum|  : %0d", N * (1 << (BIT_W-1)));
+@@ -615,21 +606,6 @@
+         $display("  coverage gates   : %0d failed", coverage_bad);
+         $display("===============================================================");
+ 
+-        if (n_unrep > 0) begin
+-            $display("");
+-            $display("  ACCUMULATOR RANGE NOTICE");
+-            $display("  ------------------------");
+-            $display("  %0d lane result(s) needed more than ACC_W = %0d bits and were",
+-                     n_unrep, ACC_W);
+-            $display("  checked against their exact two's complement wrap instead.");
+-            $display("  ACC_W = BIT_W + ceil(log2(N)) covers the whole INT8 x ternary");
+-            $display("  space except the single point  (all -%0d) . (all -1) = +%0d,",
+-                     1 << (BIT_W-1), N * (1 << (BIT_W-1)));
+-            $display("  which is one past the top of the lane. This is a documented");
+-            $display("  design limit, not a datapath defect - see tpu_array.v header.");
+-            $display("");
+-        end
+-
+         if (n_vectors < 1000)
+             $display("*** REDUCED COVERAGE RUN - only %0d random vectors (spec: >= 1000) ***",
+                      n_vectors);
+--- a/tritone_v2/tests/test_host_driver.py
++++ b/tritone_v2/tests/test_host_driver.py
+@@ -28,6 +28,7 @@
+     SPECS,
+     V1_SPEC,
+     V2_SPEC,
++    V22_SPEC,
+     DeadTransport,
+     SimBoard,
+     SimulatedTransport,
+@@ -120,7 +121,7 @@
+     tpu = _tpu(V2_SPEC)
+     profile = tpu.profile
+     assert profile.revision == "v2", profile.summary()
+-    assert profile.is_correct
++    assert not profile.is_correct  # v2 lacks the positive endpoint
+     assert profile.offset == V2_SPEC.offset
+     assert profile.endian == V2_SPEC.endian
+     assert profile.acc_width == 12
+@@ -234,8 +235,8 @@
+             tpu.load_weights(probe_weight_matrix(probe.weights_row))
+             tpu.load_activations(probe.activations)
+             results[name] = tpu.infer()[0]
+-        assert results["v1"] != results["v2"], f"probe {probe.name} does not discriminate"
+-        assert results["v2"] == probe.expect_correct, probe.name
++        assert results["v1"] != results["v2.2"], f"probe {probe.name} does not discriminate"
++        assert results["v2.2"] == probe.expect_correct, probe.name
+         assert results["v1"] == probe.expect_v1, probe.name
+ 
+ 
+--- a/tritone_v2/tests/test_pinn_verify.py
++++ b/tritone_v2/tests/test_pinn_verify.py
+@@ -312,14 +312,14 @@
+     assert tight.activation_scale < loose.activation_scale
+ 
+ 
+-def test_default_ceiling_is_the_twelve_bit_accumulator_not_nine():
++def test_default_ceiling_uses_complete_range_accumulator():
+     """The old script targeted a 9-bit window — the width of the v1 BUG.
+ 
+     Sizing the experiment to the defect would let a v1 board pass. The ceiling
+     must come from what correct hardware provides.
+     """
+     ql = quantize_layer(_layer((16, 16), n_test=1))
+-    assert ACC_LIMIT == 2048
++    assert ACC_LIMIT == 4096
+     scale, _acts, peak, _h = choose_activation_scale(
+         ql.spec.inputs_fp32,
+         {k: ql.results[k].codes for k in ql.grid.indices()},
+--- /dev/null
++++ b/tritone_v2/tests/test_complete_range.py
+@@ -0,0 +1,91 @@
++"""Regression gates for the complete mathematical range, not modulo arithmetic."""
++import itertools
++import pytest
++import numpy as np
++from golden.datapath_model import required_acc_width, dot_rtl, dot_reference, N
++from host.sim_board import V1_SPEC, V2_SPEC, V22_SPEC, SimulatedTransport
++from host.tpu_driver import TernaryTPU, probe_weight_matrix
++from host.run_verification import verify, print_verdict
++from host.characterize_board import characterize, print_verdict as characterize_verdict
++
++
++@pytest.mark.parametrize('n', [1, 2, 3, 4, 7, 8, 15, 16, 17, 26, 32, 64])
++@pytest.mark.parametrize('bits', [1, 2, 8, 16])
++def test_minimum_width_contains_both_extrema(n, bits):
++    width = required_acc_width(n, bits)
++    magnitude = n * 2 ** (bits - 1)
++    assert -(2 ** (width - 1)) <= -magnitude
++    assert magnitude <= 2 ** (width - 1) - 1
++    assert magnitude > 2 ** (width - 2) - 1  # one bit less must be insufficient
++
++
++def test_single_pe_exhaustive_int8_ternary():
++    for a, w in itertools.product(range(-128, 128), (-1, 0, 1)):
++        assert dot_rtl([a], [w]) == a * w
++
++
++def test_golden_model_does_not_overflow_numpy_scalar_inputs():
++    acts = np.full(N, -128, dtype=np.int8)
++    weights = np.full(N, -1, dtype=np.int8)
++    assert dot_reference(acts, weights) == 2048
++    assert dot_rtl(acts, weights) == 2048
++
++
++@pytest.mark.parametrize('acts, weights', [([1], []), ([1], [2]), ([128], [1])])
++def test_rtl_model_rejects_invalid_semantic_inputs(acts, weights):
++    with pytest.raises(ValueError):
++        dot_rtl(acts, weights)
++
++
++def test_default_simulation_matches_current_complete_range_source():
++    with TernaryTPU(transport=SimulatedTransport()) as tpu:
++        assert tpu.profile.revision == 'v2.2'
++
++
++def test_characterization_rejects_lane_disagreement_after_calibration():
++    with TernaryTPU(transport=SimulatedTransport(spec=V22_SPEC)) as tpu:
++        original = tpu.run_probe
++        def corrupt_lane(probe):
++            lanes = original(probe)
++            lanes[1] += 1
++            return lanes
++        tpu.run_probe = corrupt_lane
++        result = characterize(tpu)
++        assert result['tally']['neither'] == len(result['probes'])
++        assert characterize_verdict(tpu, result).startswith('INCONCLUSIVE')
++
++
++@pytest.mark.parametrize('bits', [0, -1])
++def test_invalid_activation_width_rejected(bits):
++    with pytest.raises(ValueError):
++        required_acc_width(16, bits)
++
++
++@pytest.mark.parametrize('spec', [V1_SPEC, V2_SPEC, V22_SPEC])
++def test_fingerprint_distinguishes_all_known_revisions(spec):
++    with TernaryTPU(transport=SimulatedTransport(spec=spec)) as tpu:
++        assert tpu.profile.revision == spec.name
++        assert tpu.profile.is_correct == (spec == V22_SPEC)
++
++
++def test_complete_range_survives_both_spi_paths():
++    with TernaryTPU(transport=SimulatedTransport(spec=V22_SPEC)) as tpu:
++        for sign in (-1, 1):
++            tpu.load_weights(probe_weight_matrix([sign] * N))
++            tpu.load_activations([-128] * N)
++            expected = [dot_reference([-128] * N, [sign] * N)] * N
++            assert tpu.infer() == expected
++            assert tpu.infer_batched([-128] * N) == expected
++
++
++@pytest.mark.parametrize('spec, passes', [(V1_SPEC, False), (V2_SPEC, False), (V22_SPEC, True)])
++def test_verifier_cannot_pass_by_excluding_positive_endpoint(spec, passes):
++    with TernaryTPU(transport=SimulatedTransport(spec=spec)) as tpu:
++        report = verify(tpu, n_runs=1, seed=17, max_report=4)
++        assert report['n_runs'] == 3
++        assert report['passed'] + report['failed'] == report['n_runs']
++        assert print_verdict(tpu, report) == passes
++        if spec == V2_SPEC:
++            failure = report['failures'][0]
++            assert failure['expected'] == [2048] * N
++            assert failure['observed'] == [-2048] * N
+--- /dev/null
++++ b/tritone_v2/sim/tb_range_parameters.v
+@@ -0,0 +1,47 @@
++// Parameterized arithmetic smoke test with an independent mathematical bound.
++// In particular N=1 must represent -(-128)=+128, and powers of two need
++// the extra positive-endpoint bit. No modulo oracle is allowed.
++`timescale 1ns / 1ps
++module range_case #(parameter integer N=1, B=8)(output reg done);
++    localparam integer W = B + $clog2(N+1);
++    reg [B*N-1:0] acts;
++    reg [2*N*N-1:0] weights;
++    wire [W*N-1:0] sums;
++    integer i, expected;
++    reg signed [W-1:0] observed;
++    tpu_array #(.N(N),.BIT_W(B)) dut(acts,weights,sums);
++    initial begin
++        done=0;
++        for(i=0;i<N;i=i+1) acts[B*i +: B] = -(1 << (B-1));
++        weights=0; // code 00 is -1
++        expected=N*(1 << (B-1));
++        #10;
++        for(i=0;i<N;i=i+1) begin
++            observed=sums[W*i +: W];
++            if(observed !== expected) $fatal(1,"Positive endpoint failed N=%0d B=%0d",N,B);
++        end
++        for(i=0;i<N*N;i=i+1) weights[2*i +: 2]=2'b10;
++        #10;
++        for(i=0;i<N;i=i+1) begin
++            observed=sums[W*i +: W];
++            if(observed !== -expected) $fatal(1,"Negative endpoint failed N=%0d B=%0d",N,B);
++        end
++        $display("PASS both endpoints: N=%0d B=%0d W=%0d",N,B,W);
++        done=1;
++    end
++endmodule
++module tb_range_parameters;
++    wire [5:0] done;
++    range_case #(1,8) c0(done[0]);
++    range_case #(2,8) c1(done[1]);
++    range_case #(16,8) c2(done[2]);
++    range_case #(26,8) c3(done[3]);
++    range_case #(32,8) c4(done[4]);
++    range_case #(3,1) c5(done[5]);
++    initial begin
++        #30;
++        if(done !== 6'b111111) $fatal(1,"Parameter tests incomplete");
++        $display("ALL PARAMETER RANGE TESTS PASSED");
++        $finish;
++    end
++endmodule

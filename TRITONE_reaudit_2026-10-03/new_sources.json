@@ -1,0 +1,14 @@
+[
+  {
+    "id": 88,
+    "title": "Wenkel et al. (1 May 2026). TxPert: using multiple knowledge graphs for prediction of transcriptomic perturbation effects.",
+    "url": "https://www.nature.com/articles/s41587-026-03113-4",
+    "access": "Primary results/method discussion inspected: batch-matched controls, confounding and split-half reproducibility. Not a TRITONE benchmark."
+  },
+  {
+    "id": 89,
+    "title": "Mennella et al. (2025). Flow-induced mechano-modulation of intestinal permeability on chip. Materials Today Bio 33:101951.",
+    "url": "https://pubmed.ncbi.nlm.nih.gov/40547488/",
+    "access": "Primary abstract checked; selective paracellular/transcellular shear effects. Full-method retrieval was blocked during this pass; no local shear threshold imported."
+  }
+]
