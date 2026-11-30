@@ -436,12 +436,17 @@ class LLMCouncil:
                             model=self.judge_model)
         try:
             d = _parse_json(raw)
+            corrected = d.get("approved_output")
+            # A failed verdict should carry a corrected answer. An empty or non-text correction
+            # would make the retry round review nothing and lose the candidate, so keep it.
+            if d.get("verdict") == "pass" or not isinstance(corrected, str) or not corrected.strip():
+                corrected = output
             return CouncilVerdict(
                 consensus_score=float(d.get("consensus_score", 5)),
                 verdict=d.get("verdict", "conditional"),
                 summary=d.get("summary", ""),
                 required_fixes=d.get("required_fixes", []),
-                approved_output=output if d.get("verdict") == "pass" else d.get("approved_output", output),
+                approved_output=corrected,
             )
         except (ValueError, TypeError, OverflowError):
             avg = sum(a.score for a in assessments) / max(len(assessments), 1)
