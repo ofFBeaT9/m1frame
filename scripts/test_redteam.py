@@ -77,6 +77,27 @@ class RedTeamTests(unittest.TestCase):
         self.assertTrue(council.review('task', 'output').passed)
         self.assertFalse(CouncilVerdict(float('inf'), 'pass', '', [], '').passed)
 
+    def test_failed_review_keeps_candidate_when_correction_is_empty(self):
+        reviewed = []
+        for correction in ('', '   ', None, ['not', 'text']):
+            with self.subTest(correction=correction):
+                def chat(correction=correction, **kwargs):
+                    if 'Output being reviewed:' in kwargs.get('prompt', ''):
+                        reviewed.append(kwargs['prompt'].split('Output being reviewed:\n', 1)[1])
+                    return json.dumps({'verdict': 'fail', 'consensus_score': 3, 'summary': 'bug',
+                                       'required_fixes': ['fix'], 'approved_output': correction})
+                council = LLMCouncil(SimpleNamespace(chat=chat), {'personas': [], 'red_team': False,
+                                                                  'max_debate_rounds': 2})
+                verdict = council.review('task', 'candidate code')
+                self.assertFalse(verdict.passed)
+                self.assertEqual(verdict.approved_output, 'candidate code')
+                self.assertTrue(all(r.startswith('candidate code') for r in reviewed))  # round 2 too
+                reviewed.clear()
+        council = LLMCouncil(SimpleNamespace(chat=lambda **kwargs: json.dumps({
+            'verdict': 'fail', 'consensus_score': 3, 'approved_output': 'fixed code'})),
+            {'personas': [], 'red_team': False, 'max_debate_rounds': 1})
+        self.assertEqual(council.review('task', 'candidate code').approved_output, 'fixed code')
+
     def test_redteam_parse_failure_cannot_approve(self):
         llm = SimpleNamespace(chat=lambda **kwargs: json.dumps({'verdict': 'pass', 'consensus_score': 9})
                               if 'Synthesiser' in kwargs.get('system', '') else '[]')
