@@ -225,11 +225,11 @@ class InvestigationScheduler:
 # ── Helpers ───────────────────────────────────────────────────────────────────
 
 def _utc_now_iso() -> str:
-    return datetime.datetime.utcnow().isoformat() + "Z"
+    return datetime.datetime.now(datetime.timezone.utc).replace(tzinfo=None).isoformat() + "Z"
 
 
 def _iso_after(hours: float) -> str:
-    dt = datetime.datetime.utcnow() + datetime.timedelta(hours=hours)
+    dt = datetime.datetime.now(datetime.timezone.utc).replace(tzinfo=None) + datetime.timedelta(hours=hours)
     return dt.isoformat() + "Z"
 
 
@@ -238,7 +238,7 @@ def _seconds_until(iso_str: str | None) -> float:
         return 0.0
     try:
         target = datetime.datetime.fromisoformat(iso_str.rstrip("Z"))
-        delta = (target - datetime.datetime.utcnow()).total_seconds()
+        delta = (target - datetime.datetime.now(datetime.timezone.utc).replace(tzinfo=None)).total_seconds()
         return max(delta, 0.0)
     except (ValueError, TypeError):
         return 0.0

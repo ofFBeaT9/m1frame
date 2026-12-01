@@ -6,7 +6,7 @@ Exposes the whole framework over stdio so Claude Code's agent can:
   • run the 7-pillar deliberation on a goal               → m1frame_run
   • hand a whole prompt to m1frame's own agent             → m1frame_agent
   • ask the grounded knowledge graph (offline, cited)     → m1frame_ask
-  • call any of m1frame's 40 auditable tools              → m1frame_call_tool
+  • call any of m1frame's built-in tools                  → m1frame_call_tool
   • discover tools / learned skills                       → m1frame_list_tools / m1frame_list_skills
   • launch the interactive Studio UI                      → m1frame_open_studio
 
@@ -65,8 +65,10 @@ def _start_studio(port: int = 8080) -> None:
     import subprocess
     env = {**os.environ, "PORT": str(int(port)), "HOST": _STUDIO_BIND}
     try:
+        # stdin=DEVNULL: our stdin is the MCP protocol stream; the child must not hold it.
         subprocess.Popen([sys.executable, str(ROOT / "api" / "server.py")],
-                         env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, cwd=str(ROOT))
+                         env=env, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+                         stderr=subprocess.DEVNULL, cwd=str(ROOT))
     except Exception:  # noqa: BLE001
         pass
 
@@ -171,8 +173,9 @@ def m1frame_context(query: str = "") -> dict:
 def m1frame_list_tools() -> list:
     """List m1frame's built-in agent tools (name, description, schema, dangerous?).
 
-    These are 40 small, auditable, offline tools (calculator, json/csv/yaml,
-    hashing, regex, diff, sandboxed file ops, etc.). Call one with m1frame_call_tool.
+    Small, auditable tools (calculator, json/csv/yaml, hashing, regex, diff, sandboxed
+    file ops, skills, Sentrux, REA, etc.); `dangerous` ones need approval. Call one
+    with m1frame_call_tool.
     """
     from tools import default_registry
     return default_registry().list()

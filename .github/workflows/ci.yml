@@ -47,13 +47,18 @@ jobs:
           python-version: "3.11"
           cache: pip
       - name: Install dev dependencies
-        run: pip install ruff mypy pyyaml types-PyYAML python-dotenv
+        run: pip install ruff mypy pyyaml types-PyYAML python-dotenv "mcp>=1.30,<2"
       - name: Check bundled runtime matches source
         run: python plugins/m1frame/scripts/sync_runtime.py --check
       - name: Ruff lint
         run: ruff check .
       - name: Mypy type check
-        run: mypy agents/ llm_client.py --ignore-missing-imports
+        # Every package, not just agents/: the narrower run missed remote/ calling mcp
+        # fields that only exist from 1.30. mcp is installed above so those are checked.
+        run: >-
+          mypy agents api gateways modules optimizers scientific sensors studio tools
+          remote evals frontdoor m1frame llm_client.py mcp_server.py
+          --ignore-missing-imports --explicit-package-bases
 
   release:
     name: Publish to PyPI

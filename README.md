@@ -516,12 +516,20 @@ bounded timeout, and `rounds`/`timeout` are clamped at both the HTTP and tool la
 
 ### Honest limits
 
-> **The Rust sensor needs a `.sentrux/rules.toml` in the scanned directory.** Verified against the
-> real binary, built from source (v0.5.7): `check` — the only headless, side-effect-free command
-> that prints a score — exits 1 with no output without one. You get a reported reason, not a silent
-> zero. With it, a real run reads `Quality: 8264` → `8.264/10`. The tool's intended agent interface
-> is its MCP server (`sentrux mcp`, 9 tools); **m1frame does not consume that yet** — that is the
-> next real piece of work here.
+> **`scan` and `check` are different paths.** `scan` (and `m1frame_scan_architecture`) drives the
+> Rust binary's MCP server (`sentrux mcp`) and needs no rules file. `check` enforces
+> `.sentrux/rules.toml`: verified against the real binary (v0.5.7), it exits 1 with no output when
+> that file is missing. m1frame ships one at the repo root (no import cycles, no god files).
+>
+> **m1frame's own score includes its plugin bundle.** `plugins/m1frame/runtime/` is a byte-identical
+> copy of the source, and Sentrux scans every tracked file, so a scan of `.` counts all of the code
+> twice and reports redundancy as the bottleneck. On the Dec 1, 2026 main, the repo scored 2573/10000
+> with the bundle and 5785 without it. Scan a source directory, such as `agents`, to measure the
+> code itself.
+>
+> **Only the Rust project is supported for MCP scans.** PyPI `sentrux` is an unrelated package. If
+> it is the one m1frame finds, scans fall back to its `scan --json`, and a binary that cannot be
+> identified reports an error instead of being guessed at. Set `$SENTRUX_BIN` to choose the binary.
 
 > **The default optimizer tier is m1frame's own hill-climber, not Microsoft's SkillOpt.** It shares
 > SkillOpt's accept-on-improvement mechanic; it has no LLM step and has not been benchmarked

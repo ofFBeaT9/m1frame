@@ -62,7 +62,7 @@ test(wiki): add lint report health_score bounds check
 All PRs **must** pass the full QA suite:
 
 ```bash
-python scripts/qa_validate.py          # 34 tests, no key needed
+python scripts/qa_validate.py          # offline QA suite, no key needed
 ```
 
 If you add a feature, add a test for it in `scripts/qa_validate.py` under the correct pillar group.

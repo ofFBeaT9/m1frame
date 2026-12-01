@@ -20,6 +20,7 @@ import re
 import sys
 import time
 from pathlib import Path
+from typing import Any
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
@@ -300,7 +301,7 @@ def main() -> int:
 
     from agents.skills import SkillLibrary
     from studio import data
-    snapshots = {
+    snapshots: dict[str, Any] = {
         "wiki_graph.json": data.wiki_graph(),
         "wiki_pages.json": data.wiki_pages(),
         "memories.json": _memories_from_events(events),
