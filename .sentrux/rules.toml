@@ -1,0 +1,8 @@
+# Architectural rules for `sentrux check` (github.com/sentrux/sentrux, verified on v0.5.7).
+# Without this file `check` exits 1 with no output, so the sentrux_check tool could never
+# pass on m1frame itself. Only rules that hold today and guard a real property are listed.
+[constraints]
+max_cycles = 0          # the import graph is acyclic; keep it that way
+no_god_files = true     # Sentrux's god-file detector must find none
+# Not enforced yet: max_fn_lines (api/server.py:create_app and run_workflow are 500+ lines),
+# and min_quality, which v0.5.7 compares on a different scale than the score it prints.

@@ -151,7 +151,7 @@ def _new_run(goal: str) -> str:
     run_id = str(uuid.uuid4())[:8]
     _RUNS[run_id] = {
         "run_id": run_id, "goal": goal, "status": "queued", "mode": None,
-        "started_at": datetime.datetime.utcnow().isoformat() + "Z",
+        "started_at": datetime.datetime.now(datetime.timezone.utc).replace(tzinfo=None).isoformat() + "Z",
         "finished_at": None, "score": None, "output": None, "error": None,
         "events": [], "bus": None, "task": None,
     }
@@ -377,7 +377,7 @@ def create_app() -> FastAPI:
             "backend": cfg.get("backend", "claude"),
             "can_run_live": _can_run_live(cfg),
             "uptime_s": metrics.uptime_s(), "runs_total": len(_RUNS),
-            "ts": datetime.datetime.utcnow().isoformat() + "Z",
+            "ts": datetime.datetime.now(datetime.timezone.utc).replace(tzinfo=None).isoformat() + "Z",
         }
 
     @app.get("/capabilities")
@@ -425,7 +425,8 @@ def create_app() -> FastAPI:
         run = _RUNS[run_id]
         bus = EventBus()
         run["bus"] = bus
-        bus.subscribe_sync(lambda ev, r=run: r["events"].append(ev.to_dict()))
+        events: list = run["events"]
+        bus.subscribe_sync(lambda ev: events.append(ev.to_dict()))
 
         if req.mode != "demo":
             run["mode"] = "live"
@@ -924,7 +925,7 @@ def create_app() -> FastAPI:
             bus.emit("done")
             logger.error("api", "run_failed", run_id=run_id, exc=str(exc))
         finally:
-            run["finished_at"] = datetime.datetime.utcnow().isoformat() + "Z"
+            run["finished_at"] = datetime.datetime.now(datetime.timezone.utc).replace(tzinfo=None).isoformat() + "Z"
             metrics.record("pipeline", ms=(time.time() - t0) * 1000,
                            error=run["status"] == "error")
             _persist_run(run)  # survives restarts; replayable in Studio
@@ -953,7 +954,7 @@ def create_app() -> FastAPI:
             bus.emit("error", message="demo_run.json missing — run python studio/build_demo.py")
             run["status"] = "error"
         finally:
-            run["finished_at"] = datetime.datetime.utcnow().isoformat() + "Z"
+            run["finished_at"] = datetime.datetime.now(datetime.timezone.utc).replace(tzinfo=None).isoformat() + "Z"
             _persist_run(run)  # demo runs persist too, so Runs history is real
             bus.close()  # idempotent — terminates the SSE stream on every path
 

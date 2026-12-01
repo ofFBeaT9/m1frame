@@ -643,7 +643,7 @@ class LLMWiki:
         path = self.wiki_dir / "contradictions.md"
         lines = [
             "# Contradiction Report",
-            f"\nGenerated: {datetime.datetime.utcnow().isoformat()}Z\n",
+            f"\nGenerated: {datetime.datetime.now(datetime.timezone.utc).replace(tzinfo=None).isoformat()}Z\n",
         ]
         if report.clean:
             lines.append("✓ No contradictions detected.\n")

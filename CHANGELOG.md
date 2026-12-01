@@ -13,6 +13,28 @@ Versioning: [Semantic Versioning](https://semver.org/)
   procedure search and decompiled pseudocode in one bounded, always-closed session. Static only;
   targets jailed to the workspace plus `rea.allowed_roots`; results flagged `untrusted_content`.
   Configured under `rea:` in `config.yaml`; tests in `scripts/test_rea.py`.
+- **Council keeps the reviewed answer** when a failed verdict carries an empty or non-text correction.
+
+### Fixed (2026-12-01 audit)
+
+- **Sentrux scans from the MCP server.** Sensor subprocesses now get `stdin=DEVNULL`. Inside the
+  stdio MCP server they inherited the protocol stream, so PyPI `sentrux` hung until the timeout.
+  The failed flavour probe was then read as the Rust binary, and `sentrux mcp` was launched against
+  a package that has no such command. A probe that fails is now `unknown`, and scan reports it.
+- **`mcp>=1.30` everywhere.** `remote/` uses `RefreshToken.resource` and
+  `AuthSettings.validate_token_resource`, both new in 1.30. The old `>=1.2` / `>=1.20` floors
+  installed versions on which refreshing a remote login crashed.
+- **No absolute paths in sensor output.** `GET /sensors` and scan results scrubbed only `command`;
+  `binary`, `mcp_command`, `data.scanned`, `raw` and `error` still carried the user's home path.
+- **Bundle sync covers every shipped copy.** Docs, Docker, CI and `.claude/` files in
+  `plugins/m1frame/runtime/` were outside `sync_runtime.py`, and five had drifted since Oct 1.
+  User-state folders (`wiki/`, `skills/`, …) stay excluded.
+- **`.sentrux/rules.toml`** (no import cycles, no god files), so `sentrux check` can pass on m1frame.
+- **Docs match the code:** 56 registered tools (docs said 40 or 47), CONTRIBUTING's "34 tests",
+  and README's claim that m1frame did not use `sentrux mcp` yet.
+- **CI type-checks every package**, not only `agents/`; two type errors fixed. `datetime.utcnow()`
+  replaced; the Studio child process no longer inherits the MCP server's stdin.
+- **Guards:** `scripts/test_consistency.py` pins each fix above.
 
 ## [1.14.0] — 2026-10-26 — Demo-ready (Phase 1)
 

@@ -40,7 +40,7 @@ in a live knowledge graph, and *see* memory and skills accumulate. All offline-c
 lock-in.
 
 **What it is not:** it is not (yet) a broad replacement for a mature agent *product*. v1.3–1.5 added messaging
-gateways, a **47-tool** surface + MCP, persistent runs, and Docker — so it's on par with Hermes by tool *count*,
+gateways, a **56-tool** surface + MCP, persistent runs, and Docker — so it's on par with Hermes by tool *count*,
 but Hermes still ships **heavier capabilities** (arbitrary shell, cloud browser, image/TTS) we deliberately omit
 for safety/auditability, plus ~10k-commit *maturity*. See [§11](#11-m1frame-vs-hermes-agent-honest) for the honest comparison.
 
@@ -163,7 +163,7 @@ claude mcp add m1frame -- python mcp_server.py     # needs: pip install mcp
 ```
 
 It surfaces six tools: `m1frame_run` (full 7-pillar deliberation), `m1frame_ask` (grounded, cited recall),
-`m1frame_call_tool` (any of the 47 tools), `m1frame_list_tools`, `m1frame_list_skills`, and `m1frame_open_studio`
+`m1frame_call_tool` (any of the 56 tools), `m1frame_list_tools`, `m1frame_list_skills`, and `m1frame_open_studio`
 (launch the interactive UI). Slash commands: **`/m1frame`** runs the pipeline, **`/m1-studio`** launches the UI.
 
 **3. Use m1frame from your phone (Claude Code on iPhone / Android).** One command turns m1frame into a remote
@@ -274,7 +274,7 @@ We benchmark against Nous Research's **Hermes Agent**. The truthful read:
 | Council-**vetted** skill learning (auditable) | **m1frame** (Hermes' loop is broader but black-box) |
 | Portability / offline / zero-lock-in | **m1frame** |
 | Messaging gateways | **m1frame has them (Telegram/Slack/Discord/webhook/CLI)** · Hermes has more platforms + maturity |
-| Tool surface + MCP client | **par by count** (40 auditable tools + approval gate + MCP) · Hermes ships heavier shell/browser/image tools |
+| Tool surface + MCP client | **par by count** (56 auditable tools + approval gate + MCP) · Hermes ships heavier shell/browser/image tools |
 | Model count (200+) | par (OpenRouter + Nous/Novita/NIM presets) |
 | Deploy | par on **Docker** · Hermes also SSH/Modal/Daytona/Singularity |
 | Persistent run history | **m1frame** (disk-backed, searchable, replayable) |
@@ -299,7 +299,7 @@ chat) — identically on every channel. Outbound replies are SSRF-guarded. Slack
 
 ### Tools & MCP
 
-m1frame ships **40 auditable tools** — breadth without a black box. Every one is small, pure, and readable:
+m1frame ships **56 auditable tools** — breadth without a black box. The 40 core tools are small, pure, and readable:
 - **compute/data:** `calculator` (AST-safe, no `eval`), `json_query`, `json_format`, `csv_to_json`, `yaml_to_json`,
   `stats_summary`, `base_convert`, `regex_extract`, `convert_temp`
 - **text:** `slugify`, `title_case`, `sort_lines`, `dedupe_lines`, `diff_text`, `template_render`,
@@ -309,6 +309,13 @@ m1frame ships **40 auditable tools** — breadth without a black box. Every one 
 - **time:** `datetime_now`, `timestamp`, `time_delta` · **web:** `http_get` (SSRF-guarded), `url_parse`
 - **knowledge:** `wiki_search` · **files (sandboxed to the workspace):** `read_file`, `head_file`, `list_dir`,
   `file_stat`, `grep_files`, and `write_file` (**dangerous → needs `approve: true`**)
+
+The other 16 expose the optional modules and report cleanly when a module is not installed:
+- **skills:** `skill_search`, `skill_read`, `skill_optimize` · **status:** `integration_status`, `optimizer_status`
+- **architecture (Sentrux):** `sentrux_available`, `sentrux_scan`, `sentrux_check`, `sentrux_gate`,
+  `structural_verdict`
+- **scientific:** `scientific_list`, `scientific_read`, `scientific_resources`, `scientific_audit`
+- **reverse engineering (REA + Ghidra):** `rea_available`, `rea_investigate`
 
 A tool can be marked **`dangerous`**; `POST /tools/call` returns **403** for it unless you pass `approve: true` —
 Hermes-style command approval, but auditable. List with `GET /tools`; invoke with `POST /tools/call {"name","args"}`.

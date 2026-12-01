@@ -78,7 +78,7 @@ class PillarLogger:
 
     def _write(self, pillar: str, event: str, level: str, **kwargs: Any) -> None:
         entry: dict[str, Any] = {
-            "ts": datetime.datetime.utcnow().isoformat() + "Z",
+            "ts": datetime.datetime.now(datetime.timezone.utc).replace(tzinfo=None).isoformat() + "Z",
             "trace": self.trace_id,
             "pillar": pillar,
             "event": event,

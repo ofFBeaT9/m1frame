@@ -93,6 +93,39 @@ def _scrub_argv(argv: list[str]) -> list[str]:
     return out
 
 
+def _path_forms(base: Path) -> list[str]:
+    """Every spelling of `base` a tool might print: native, forward-slash, JSON-escaped."""
+    native = str(base)
+    return list(dict.fromkeys([native.replace("\\", "\\\\"), native, base.as_posix()]))
+
+
+def _scrub_text(text: str) -> str:
+    """Rewrite the workspace to `.` and the home directory to `~` inside free text.
+
+    Sentrux echoes the absolute path it scanned (`"scanned": "C:/Users/<name>/…"`), and
+    error messages can carry the binary's location, so scrubbing `command` alone still
+    leaked the OS username through `data`, `raw` and `error`.
+    """
+    if not text:
+        return text
+    for base, replacement in ((_ROOT, "."), (Path.home(), "~")):
+        if len(base.parts) < 2:           # never rewrite a bare root such as "/"
+            continue
+        for form in _path_forms(base):
+            text = text.replace(form, replacement)
+    return text
+
+
+def _scrub_value(value):
+    if isinstance(value, str):
+        return _scrub_text(value)
+    if isinstance(value, dict):
+        return {k: _scrub_value(v) for k, v in value.items()}
+    if isinstance(value, list):
+        return [_scrub_value(v) for v in value]
+    return value
+
+
 def _truncate(text: str) -> tuple[str, bool]:
     text = text or ""
     return (text[:_MAX_RAW], True) if len(text) > _MAX_RAW else (text, False)
@@ -115,14 +148,16 @@ class SensorResult:
     def to_dict(self) -> dict:
         """JSON-serialisable view — what the API and tool layer return.
 
-        `command` is scrubbed of absolute paths: the resolved binary lives under a
-        user profile directory, so echoing it verbatim leaks the OS username to
-        every caller of the HTTP API.
+        No absolute path leaves this method: the resolved binary and the scanned
+        directory live under a user profile, so echoing either verbatim leaks the OS
+        username to every caller of the HTTP API. `command` is reduced to basenames
+        and workspace-relative paths; `data`, `raw` and `error` are scrubbed too.
         """
         return {"sensor": self.sensor, "command": _scrub_argv(self.command),
                 "available": self.available, "ok": self.ok, "exit_code": self.exit_code,
-                "data": self.data, "raw": self.raw, "truncated": self.truncated,
-                "error": self.error, "duration_ms": self.duration_ms}
+                "data": _scrub_value(self.data), "raw": _scrub_text(self.raw),
+                "truncated": self.truncated, "error": _scrub_text(self.error),
+                "duration_ms": self.duration_ms}
 
     @property
     def quality_signal(self) -> int | None:
@@ -218,8 +253,10 @@ class SentruxClient:
         argv = argv_prefix + list(args)
         started = time.perf_counter()
         try:
+            # stdin=DEVNULL: inside the stdio MCP server our stdin IS the protocol
+            # stream. An inherited handle made the PyPI CLI block on it until timeout.
             proc = subprocess.run(                      # noqa: S603 — list argv, shell=False
-                argv, shell=False, capture_output=True, text=True,
+                argv, shell=False, stdin=subprocess.DEVNULL, capture_output=True, text=True,
                 timeout=self.timeout, cwd=str(_ROOT), check=False)
         except subprocess.TimeoutExpired:
             return SensorResult(command=argv, available=True, ok=False,
@@ -255,7 +292,8 @@ class SentruxClient:
         """Which `sentrux` is installed. Cached; costs one `scan --help` invocation.
 
         Discriminator: only the PyPI package's `scan` accepts `--json`. The Rust
-        project's `scan` takes a bare path and opens a GUI.
+        project's `scan` takes a bare path and opens a GUI. A probe that times out,
+        crashes or exits non-zero proves nothing, so it is UNKNOWN — never Rust.
         """
         if self._flavour is not None:
             return self._flavour
@@ -264,8 +302,12 @@ class SentruxClient:
             return self._flavour
         probe = self._run(["scan", "--help"])
         text = f"{probe.raw}\n{probe.error}"
-        self._flavour = FLAVOUR_PYTHON if "--json" in text else (
-            FLAVOUR_RUST if probe.available else FLAVOUR_UNKNOWN)
+        if "--json" in text:
+            self._flavour = FLAVOUR_PYTHON
+        elif probe.ok:
+            self._flavour = FLAVOUR_RUST
+        else:
+            self._flavour = FLAVOUR_UNKNOWN
         return self._flavour
 
     def scan(self, path: str = ".") -> SensorResult:
@@ -275,10 +317,18 @@ class SentruxClient:
         Every path is jailed before starting the read-only measurement process.
         """
         target = str(_safe_path(path))
-        if self.flavour() == FLAVOUR_PYTHON:
+        flavour = self.flavour()
+        if flavour == FLAVOUR_PYTHON:
             return self._run(["scan", target, "--json"])
         if not self.available():
             return self._run(["check", target])
+        if flavour != FLAVOUR_RUST:
+            # Guessing here once launched `sentrux mcp` against the PyPI package.
+            return SensorResult(
+                command=self.resolve() or [], available=True, ok=False,
+                error="could not identify the installed sentrux (its `scan --help` probe "
+                      "failed or timed out). Point $SENTRUX_BIN at the Rust binary from "
+                      "github.com/sentrux/sentrux.")
         # The Rust CLI check requires rules.toml; the MCP scan measures any
         # directory without inventing rules or opening the GUI.
         from tools.mcp_client import MCPClient

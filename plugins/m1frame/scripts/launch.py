@@ -15,7 +15,7 @@ def runtime_path():
 
 
 def prepare_runtime():
-    required = {"mcp": "mcp>=1.2,<2", "yaml": "pyyaml", "dotenv": "python-dotenv", "filelock": "filelock", "regex": "regex"}
+    required = {"mcp": "mcp>=1.30,<2", "yaml": "pyyaml", "dotenv": "python-dotenv", "filelock": "filelock", "regex": "regex"}
     missing = [package for module, package in required.items() if importlib.util.find_spec(module) is None]
     if missing:
         raise RuntimeError("Missing dependencies: " + ", ".join(missing) + ". Install runtime/requirements.txt using this Python interpreter.")

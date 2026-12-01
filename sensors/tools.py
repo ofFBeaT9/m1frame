@@ -11,7 +11,7 @@ exactly like `write_file`.
 from __future__ import annotations
 
 from .gate import StructuralGate
-from .sentrux import DEFAULT_TIMEOUT, SentruxClient
+from .sentrux import DEFAULT_TIMEOUT, FLAVOUR_RUST, SentruxClient, _scrub_argv
 
 # One config read, shared by every surface. Previously the HTTP route read
 # config.yaml while the ToolRegistry and MCP surfaces used hardcoded defaults, so
@@ -46,11 +46,14 @@ def gate(enforce: bool | None = None) -> StructuralGate:
 
 
 def sentrux_available() -> dict:
-    """Is a Sentrux binary installed, which one, and where?"""
+    """Is a Sentrux binary installed, and which one? Paths are scrubbed like scan results."""
     c = client()
     argv = c.resolve()
-    return {"available": argv is not None, "binary": argv[0] if argv else None,
-            "flavour": c.flavour(), "mcp_command": c.mcp_command(),
+    flavour = c.flavour()
+    # Only the Rust project has `sentrux mcp`; advertising it for any other binary is wrong.
+    mcp_command = c.mcp_command() if flavour == FLAVOUR_RUST else None
+    return {"available": argv is not None, "binary": _scrub_argv(argv[:1])[0] if argv else None,
+            "flavour": flavour, "mcp_command": _scrub_argv(mcp_command) if mcp_command else None,
             "install": "https://github.com/sentrux/sentrux (official Rust binary)"}
 
 

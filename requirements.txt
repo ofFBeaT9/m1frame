@@ -20,7 +20,10 @@ httpx>=0.27.0            # webhook delivery + chat streaming client
 # Powers `python mcp_server.py` (stdio, auto-registered via .mcp.json) and
 # `python mcp_server.py --http` / `make mobile` (phone/remote access by URL).
 # Included so a dispatched cloud Claude Code session gets the tools automatically.
-mcp>=1.2.0,<2
+# 1.30 is the floor: remote/ uses RefreshToken.resource and
+# AuthSettings.validate_token_resource, both new in 1.30.0. Older versions accept the
+# install but crash on token refresh. Keep pyproject.toml and the plugin pin in step.
+mcp>=1.30.0,<2
 
 # ── Observability: LanceDB semantic vector search (optional) ──────────────────
 # lancedb>=0.8.2
